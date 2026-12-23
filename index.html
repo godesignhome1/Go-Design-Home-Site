@@ -1,0 +1,4326 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Go Design Home — Apps e Games para Android</title>
+    <meta
+      name="description"
+      content="Vitrine oficial de lançamentos de apps e games para Android da Go Design Home: conheça o app FramePlay e o jogo Master Profile."
+    />
+    <meta property="og:title" content="Go Design Home — Apps e Games para Android" />
+    <meta
+      property="og:description"
+      content="Vitrine oficial de lançamentos de apps e games para Android da Go Design Home: conheça o app FramePlay e o jogo Master Profile."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #08060e;
+        --bg-alt: #0b0814;
+        --surface: #120e1e;
+        --surface-elevated: #1d1630;
+        --surface-tab: #261b42;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-subtle: rgba(255, 255, 255, 0.07);
+        --border-medium: rgba(255, 255, 255, 0.12);
+        --border-strong: rgba(196, 181, 253, 0.22);
+        --text-primary: #f7f5ff;
+        --text-soft: #e9e2ff;
+        --text-body: #d0c8e4;
+        --text-secondary: #aea3c8;
+        --text-muted: #8377a1;
+        --purple: #8b5cf6;
+        --purple-hover: #7c3aed;
+        --purple-accent: #a855f7;
+        --lilac: #c4b5fd;
+        --lilac-bright: #d8b4fe;
+        --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        letter-spacing: 0.008em;
+        line-height: 1.5;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      .font-display {
+        font-family: var(--font-display);
+        text-wrap: balance;
+      }
+
+      .font-mono {
+        font-family: var(--font-mono);
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding-left: 40px;
+          padding-right: 40px;
+        }
+      }
+
+      /* Focus Ring */
+      :focus-visible {
+        outline: 2px solid var(--purple);
+        outline-offset: 2px;
+      }
+
+      /* Image Fallback */
+      .img-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        min-height: 140px;
+        padding: 20px;
+        text-align: center;
+        background: linear-gradient(135deg, #1b132e 0%, #100b1d 55%, #08060e 100%);
+        color: var(--lilac);
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      /* ================= HEADER ================= */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        border-bottom: 1px solid var(--border);
+        background: rgba(8, 6, 14, 0.9);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .header-inner {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+        flex-shrink: 0;
+      }
+
+      .brand-logo {
+        height: 40px;
+        width: auto;
+        max-width: 190px;
+        object-fit: contain;
+        object-position: left center;
+      }
+
+      .brand-logo--sm {
+        height: 36px;
+        max-width: 165px;
+      }
+
+      .desktop-nav {
+        display: none;
+        align-items: center;
+        gap: 28px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .nav-item {
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 4px 0;
+        transition: color 150ms ease;
+      }
+
+      .nav-item:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 8px;
+        text-decoration-color: var(--purple);
+      }
+
+      .nav-item--accent:hover {
+        text-decoration-color: var(--purple-accent);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .btn-primary {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 8px;
+        background-color: var(--purple);
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--purple-hover);
+      }
+
+      .btn-header-cta {
+        display: none;
+        padding: 8px 16px;
+        min-height: 38px;
+      }
+
+      .mobile-menu-btn {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        transition: background-color 150ms ease;
+      }
+
+      .mobile-menu-btn:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+      }
+
+      .mobile-drawer {
+        border-top: 1px solid var(--border);
+        background-color: #100b1b;
+        padding: 16px 24px;
+      }
+
+      .mobile-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .mobile-nav-link {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        text-align: left;
+        transition: background-color 150ms ease;
+      }
+
+      .mobile-nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+      }
+
+      .mobile-nav-cta {
+        margin-top: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .desktop-nav {
+          display: flex;
+        }
+        .btn-header-cta {
+          display: inline-flex;
+        }
+        .mobile-menu-btn,
+        .mobile-drawer {
+          display: none !important;
+        }
+      }
+
+      /* ================= HERO SHOWCASE ================= */
+      .hero-section {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border);
+        background-color: var(--bg);
+      }
+
+      .hero-stage {
+        position: relative;
+        min-height: 600px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      @media (min-width: 1024px) {
+        .hero-stage {
+          min-height: 680px;
+        }
+      }
+
+      .hero-backdrops {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+      }
+
+      .hero-bg-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 300ms ease-out;
+      }
+
+      .hero-bg-slide.is-active {
+        opacity: 1;
+      }
+
+      .hero-bg-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+
+      .hero-bg-slide--top img {
+        object-position: top;
+      }
+
+      .hero-scrim-x {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          #08060e 0%,
+          rgba(8, 6, 14, 0.86) 50%,
+          rgba(8, 6, 14, 0.28) 100%
+        );
+      }
+
+      .hero-scrim-y {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          #08060e 0%,
+          rgba(8, 6, 14, 0.25) 50%,
+          rgba(8, 6, 14, 0.55) 100%
+        );
+      }
+
+      .hero-content-wrap {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        padding-top: 64px;
+        padding-bottom: 48px;
+      }
+
+      @media (min-width: 1024px) {
+        .hero-content-wrap {
+          padding-top: 96px;
+          padding-bottom: 64px;
+        }
+      }
+
+      .hero-copy {
+        max-width: 672px;
+      }
+
+      .hero-kicker {
+        margin: 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--lilac);
+      }
+
+      .hero-slide-logo-wrap {
+        margin-top: 16px;
+      }
+
+      .hero-slide-logo {
+        height: 96px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.65));
+      }
+
+      @media (min-width: 640px) {
+        .hero-slide-logo {
+          height: 112px;
+        }
+      }
+
+      .hero-headline {
+        margin: 16px 0 0;
+        font-size: clamp(2.25rem, 4.3vw, 3.75rem);
+        font-weight: 700;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+      }
+
+      .hero-description {
+        margin: 24px 0 0;
+        max-width: 576px;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-body);
+      }
+
+      @media (min-width: 640px) {
+        .hero-description {
+          font-size: 1.125rem;
+        }
+      }
+
+      .hero-cta-row {
+        margin-top: 36px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .btn-hero-primary {
+        min-height: 46px;
+        padding: 12px 24px;
+        gap: 10px;
+      }
+
+      .hero-secondary-link {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-body);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms ease;
+      }
+
+      .hero-secondary-link:hover {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 8px;
+      }
+
+      /* Hero Switcher Bar */
+      .hero-switcher-bar {
+        position: relative;
+        z-index: 10;
+        border-top: 1px solid var(--border);
+        background: rgba(8, 6, 14, 0.75);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      .hero-switcher-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .hero-switch-btn {
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 60px;
+        padding: 16px;
+        text-align: left;
+        color: var(--text-secondary);
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .hero-switch-btn + .hero-switch-btn {
+        border-left: 1px solid var(--border);
+      }
+
+      .hero-switch-btn:hover {
+        background-color: rgba(255, 255, 255, 0.02);
+        color: var(--text-soft);
+      }
+
+      .hero-switch-btn.is-active {
+        background-color: rgba(255, 255, 255, 0.04);
+        color: var(--text-primary);
+      }
+
+      .hero-switch-indicator {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 2px;
+        background-color: var(--purple);
+        opacity: 0;
+        transition: opacity 200ms ease;
+      }
+
+      .hero-switch-btn:hover .hero-switch-indicator {
+        opacity: 0.45;
+      }
+
+      .hero-switch-btn.is-active .hero-switch-indicator {
+        opacity: 1;
+      }
+
+      .hero-switch-main {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .hero-switch-idx {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .hero-switch-title {
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .hero-switch-meta {
+        display: none;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 640px) {
+        .hero-switch-btn {
+          padding: 16px 24px;
+        }
+        .hero-switch-title {
+          font-size: 1rem;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .hero-switch-meta {
+          display: inline;
+        }
+      }
+
+      /* ================= RELEASES SHOWCASE ================= */
+      .releases-section {
+        padding-top: 80px;
+        padding-bottom: 80px;
+      }
+
+      @media (min-width: 1024px) {
+        .releases-section {
+          padding-top: 112px;
+          padding-bottom: 112px;
+        }
+      }
+
+      .section-header-row {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 32px;
+      }
+
+      @media (min-width: 768px) {
+        .section-header-row {
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+      }
+
+      .section-kicker {
+        margin: 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--lilac);
+      }
+
+      .section-title {
+        margin: 8px 0 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 640px) {
+        .section-title {
+          font-size: 2.25rem;
+        }
+      }
+
+      .section-lead {
+        margin: 12px 0 0;
+        max-width: 576px;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      .segmented-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        width: fit-content;
+        max-width: 100%;
+        flex-wrap: wrap;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        padding: 4px;
+      }
+
+      .filter-tab {
+        cursor: pointer;
+        min-height: 40px;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--text-secondary);
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      @media (min-width: 640px) {
+        .filter-tab {
+          font-size: 0.875rem;
+        }
+      }
+
+      .filter-tab:hover {
+        color: var(--text-primary);
+      }
+
+      .filter-tab.is-active {
+        background-color: var(--surface-tab);
+        color: var(--text-primary);
+      }
+
+      .releases-grid {
+        margin-top: 48px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      @media (min-width: 1024px) {
+        .releases-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .releases-grid.is-single {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .release-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        transition: border-color 200ms ease;
+      }
+
+      .release-card:hover {
+        border-color: rgba(139, 92, 246, 0.4);
+      }
+
+      @media (min-width: 1024px) {
+        .releases-grid.is-single .release-card {
+          display: grid;
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          align-items: stretch;
+        }
+      }
+
+      .release-artwork {
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+        background-color: var(--bg-alt);
+        aspect-ratio: 16 / 9;
+      }
+
+      @media (min-width: 1024px) {
+        .releases-grid.is-single .release-artwork {
+          grid-column: span 7;
+          aspect-ratio: auto;
+          min-height: 380px;
+        }
+      }
+
+      .release-artwork-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 300ms ease-out;
+      }
+
+      .release-card:hover .release-artwork-img {
+        transform: scale(1.03);
+      }
+
+      .release-artwork-scrim {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, #120e1e 0%, transparent 55%, transparent 100%);
+        opacity: 0.75;
+      }
+
+      .release-artwork-scrim--logo {
+        opacity: 1;
+        background: linear-gradient(
+          to top,
+          #120e1e 0%,
+          rgba(8, 6, 14, 0.45) 55%,
+          rgba(8, 6, 14, 0.35) 100%
+        );
+      }
+
+      .release-logo-overlay {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .release-logo-overlay img {
+        max-height: 72%;
+        max-width: 78%;
+        object-fit: contain;
+        filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.8));
+        transition: transform 300ms ease-out;
+      }
+
+      .release-card:hover .release-logo-overlay img {
+        transform: scale(1.04);
+      }
+
+      .coming-soon-tag {
+        pointer-events: none;
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 6px;
+        border: 1px solid rgba(192, 132, 252, 0.5);
+        background: rgba(27, 17, 48, 0.92);
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #e9d5ff;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .release-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .release-body {
+          padding: 32px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .releases-grid.is-single .release-body {
+          grid-column: span 5;
+        }
+      }
+
+      .release-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .release-meta-cat {
+        color: var(--lilac);
+      }
+
+      .release-title-row {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .release-app-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--border-medium);
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .release-title {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 640px) {
+        .release-title {
+          font-size: 1.875rem;
+        }
+      }
+
+      .release-summary {
+        margin: 12px 0 0;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-body);
+      }
+
+      .thumb-strip {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .thumb-btn {
+        cursor: pointer;
+        overflow: hidden;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        transition: border-color 150ms ease;
+      }
+
+      .thumb-btn:hover {
+        border-color: rgba(139, 92, 246, 0.7);
+      }
+
+      .thumb-frame {
+        aspect-ratio: 9 / 16;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .thumb-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .release-platforms {
+        margin-top: 24px;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 20px;
+      }
+
+      .release-platforms p {
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .release-actions {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .btn-card-details {
+        min-height: 42px;
+        padding: 10px 20px;
+      }
+
+      .btn-disabled-store {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: rgba(255, 255, 255, 0.03);
+        padding: 10px 16px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .card-legal-row {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 20px;
+      }
+
+      .btn-legal-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: var(--bg);
+        padding: 8px 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-soft);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn-legal-pill:hover {
+        border-color: var(--purple);
+        color: #ffffff;
+      }
+
+      .btn-legal-pill svg {
+        color: var(--lilac);
+      }
+
+      /* Upcoming Strip */
+      .upcoming-strip {
+        margin-top: 64px;
+        border-top: 1px solid var(--border);
+        padding-top: 48px;
+      }
+
+      .upcoming-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .upcoming-sub {
+        margin: 4px 0 0;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .upcoming-grid {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      @media (min-width: 768px) {
+        .upcoming-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .upcoming-item {
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+      }
+
+      .upcoming-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .upcoming-num {
+        font-family: var(--font-mono);
+        color: var(--lilac);
+      }
+
+      .upcoming-item h4 {
+        margin: 8px 0 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .upcoming-item p {
+        margin: 8px 0 0;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      /* ================= STUDIO SECTION ================= */
+      .studio-section {
+        border-top: 1px solid var(--border);
+        background-color: var(--bg-alt);
+        padding-top: 80px;
+        padding-bottom: 80px;
+      }
+
+      @media (min-width: 1024px) {
+        .studio-section {
+          padding-top: 112px;
+          padding-bottom: 112px;
+        }
+      }
+
+      .studio-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 48px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 1024px) {
+        .studio-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+        .studio-left {
+          grid-column: span 7;
+        }
+        .studio-right {
+          grid-column: span 5;
+        }
+      }
+
+      .studio-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .studio-desc {
+        margin: 20px 0 0;
+        max-width: 672px;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--text-body);
+      }
+
+      .pillars-list {
+        margin-top: 40px;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pillar-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 24px 0;
+      }
+
+      .pillar-row + .pillar-row {
+        border-top: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .pillar-row {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          gap: 16px;
+        }
+        .pillar-num {
+          grid-column: span 2;
+        }
+        .pillar-copy {
+          grid-column: span 10;
+        }
+      }
+
+      .pillar-num {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--lilac);
+      }
+
+      .pillar-copy h3 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .pillar-copy p {
+        margin: 6px 0 0;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      .studio-right {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        min-height: 340px;
+      }
+
+      .studio-right img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .studio-art-scrim {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(8, 6, 14, 0.9) 0%, transparent 50%, transparent 100%);
+      }
+
+      .studio-art-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 24px;
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--text-body);
+      }
+
+      /* ================= FOOTER ================= */
+      .site-footer {
+        border-top: 1px solid var(--border);
+        background-color: var(--bg);
+        padding-top: 56px;
+        padding-bottom: 56px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+        .footer-col-brand {
+          grid-column: span 5;
+        }
+        .footer-col-nav {
+          grid-column: span 3;
+        }
+        .footer-col-legal {
+          grid-column: span 4;
+        }
+      }
+
+      .footer-brand-desc {
+        margin: 16px 0 0;
+        max-width: 384px;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      .footer-contact {
+        margin-top: 20px;
+      }
+
+      .footer-contact-label {
+        margin: 0 0 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .footer-email-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-soft);
+        transition: color 150ms ease;
+      }
+
+      .footer-email-link:hover {
+        color: var(--lilac);
+      }
+
+      .footer-email-link svg {
+        color: var(--purple-accent);
+      }
+
+      .footer-col-title {
+        margin: 0 0 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .footer-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-list a,
+      .footer-list button {
+        cursor: pointer;
+        text-align: left;
+        transition: color 150ms ease;
+      }
+
+      .footer-list a:hover,
+      .footer-list button:hover {
+        color: var(--text-primary);
+      }
+
+      .footer-legal-link:hover {
+        color: var(--lilac) !important;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .footer-bottom {
+        margin-top: 48px;
+        border-top: 1px solid var(--border);
+        padding-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      @media (min-width: 640px) {
+        .footer-bottom {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .footer-bottom-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+      }
+
+      .footer-bottom-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 16px;
+      }
+
+      .footer-bottom-links a:hover {
+        color: var(--text-primary);
+      }
+
+      .cnpj-text {
+        color: var(--text-secondary);
+      }
+
+      /* ================= LEGAL PAGE VIEW ================= */
+      .legal-page {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 48px 24px 72px;
+      }
+
+      .legal-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .legal-back-btn {
+        padding: 9px 16px;
+        font-size: 0.8125rem;
+      }
+
+      .legal-card {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px;
+      }
+
+      @media (max-width: 640px) {
+        .legal-card {
+          padding: 24px;
+        }
+      }
+
+      .legal-doc-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .legal-app-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .legal-kicker {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--lilac);
+      }
+
+      .legal-h1 {
+        margin: 6px 0 0;
+        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .legal-intro {
+        margin: 0;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        color: #e4ddf5;
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+
+      .legal-section {
+        margin-top: 28px;
+      }
+
+      .legal-section h2 {
+        margin: 0 0 10px;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+      }
+
+      .legal-section p {
+        margin: 0 0 12px;
+        color: var(--text-body);
+        font-size: 0.9375rem;
+        line-height: 1.65;
+      }
+
+      .legal-section ul {
+        margin: 10px 0 0;
+        padding-left: 20px;
+        color: var(--text-body);
+        font-size: 0.9375rem;
+        line-height: 1.65;
+      }
+
+      .legal-section li {
+        margin-bottom: 10px;
+      }
+
+      .legal-section li strong,
+      .legal-section p strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .legal-inline-link {
+        color: var(--lilac);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .legal-inline-link:hover {
+        color: #ffffff;
+      }
+
+      .legal-crossbar {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .legal-crosslinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .legal-crosslinks a:hover {
+        color: var(--text-primary);
+      }
+
+      /* ================= PRODUCT MODAL ================= */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 3, 10, 0.84);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          padding: 24px;
+        }
+      }
+
+      .modal-shell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 896px;
+        max-height: 90vh;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid var(--border-medium);
+        background-color: var(--surface);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      }
+
+      .modal-close-btn {
+        cursor: pointer;
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(8, 6, 14, 0.82);
+        color: var(--text-primary);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: background-color 150ms ease;
+      }
+
+      .modal-close-btn:hover {
+        background-color: var(--surface-tab);
+      }
+
+      .modal-scroll {
+        overflow-y: auto;
+      }
+
+      .modal-hero {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 7.5;
+        min-height: 220px;
+        overflow: hidden;
+        background-color: var(--bg);
+      }
+
+      .modal-hero > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .modal-hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          #120e1e 0%,
+          rgba(18, 14, 30, 0.45) 55%,
+          transparent 100%
+        );
+      }
+
+      .modal-hero-overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-hero-overlay {
+          padding: 0 32px 24px;
+        }
+      }
+
+      .modal-hero-logo {
+        margin-top: 8px;
+        height: 80px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85));
+      }
+
+      @media (min-width: 640px) {
+        .modal-hero-logo {
+          height: 96px;
+        }
+      }
+
+      .modal-title-row {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .modal-app-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        object-fit: cover;
+        flex-shrink: 0;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 640px) {
+        .modal-title {
+          font-size: 2.25rem;
+        }
+      }
+
+      .modal-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-body {
+          padding: 32px;
+        }
+      }
+
+      .modal-action-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-action-bar {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .modal-tagline {
+        margin: 0;
+        max-width: 576px;
+        font-size: 1rem;
+        color: #e4ddf5;
+      }
+
+      .modal-overview-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      @media (min-width: 1024px) {
+        .modal-overview-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+        .modal-overview-left {
+          grid-column: span 7;
+        }
+        .modal-overview-right {
+          grid-column: span 5;
+        }
+      }
+
+      .modal-h4 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .modal-desc {
+        margin: 14px 0 0;
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: var(--text-body);
+      }
+
+      .highlights-list {
+        list-style: none;
+        margin: 18px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .highlights-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 0.875rem;
+        color: var(--text-body);
+      }
+
+      .highlight-num {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--lilac);
+        padding-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .specs-list {
+        margin: 16px 0 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .spec-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+        font-size: 0.875rem;
+      }
+
+      .spec-row + .spec-row {
+        border-top: 1px solid var(--border);
+      }
+
+      .spec-row dt {
+        color: var(--text-secondary);
+      }
+
+      .spec-row dd {
+        margin: 0;
+        font-weight: 500;
+        color: var(--text-primary);
+        text-align: right;
+      }
+
+      /* Interactive Gallery inside Modal */
+      .modal-gallery-wrap {
+        border-top: 1px solid var(--border);
+        padding-top: 32px;
+      }
+
+      .gallery-header {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .gallery-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .gallery-sub {
+        margin: 4px 0 0;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .gallery-nav-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .gallery-counter {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        padding-right: 4px;
+      }
+
+      .icon-square-btn {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: var(--bg);
+        color: var(--text-soft);
+        transition: border-color 150ms ease, color 150ms ease;
+      }
+
+      .icon-square-btn:hover {
+        border-color: var(--purple);
+        color: #ffffff;
+      }
+
+      .modal-tabs {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 4px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        padding: 4px;
+      }
+
+      .modal-tab-btn {
+        cursor: pointer;
+        min-height: 36px;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--text-secondary);
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .modal-tab-btn:hover {
+        color: #ffffff;
+      }
+
+      .modal-tab-btn.is-active {
+        background-color: var(--purple);
+        color: #ffffff;
+      }
+
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (min-width: 1024px) {
+        .gallery-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+        .gallery-phone-col {
+          grid-column: span 5;
+        }
+        .gallery-info-col {
+          grid-column: span 7;
+        }
+      }
+
+      .phone-stage {
+        display: flex;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        padding: 20px;
+      }
+
+      .phone-frame {
+        width: 100%;
+        max-width: 260px;
+        overflow: hidden;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background-color: #000000;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+      }
+
+      .phone-frame img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .gallery-info-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .gallery-caption-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .gallery-shot-kicker {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--lilac);
+      }
+
+      .gallery-shot-title {
+        margin: 8px 0 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .gallery-shot-caption {
+        margin: 8px 0 0;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        color: var(--text-body);
+      }
+
+      .gallery-thumbs-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .gallery-thumbs-7 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (min-width: 640px) and (max-width: 1023px) {
+        .gallery-thumbs-7 {
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+      }
+
+      .gallery-thumb-btn {
+        cursor: pointer;
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        padding: 4px;
+        opacity: 0.7;
+        transition: opacity 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .gallery-thumb-btn:hover {
+        opacity: 1;
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .gallery-thumb-btn.is-active {
+        opacity: 1;
+        border-color: var(--purple);
+        box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.6);
+      }
+
+      .gallery-thumb-inner {
+        width: 100%;
+        aspect-ratio: 9 / 19;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #000000;
+      }
+
+      .gallery-thumb-inner--16 {
+        aspect-ratio: 9 / 16;
+      }
+
+      .gallery-thumb-inner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .android-features-strip {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+      }
+
+      @media (min-width: 640px) {
+        .android-features-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .android-feature-title {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--lilac);
+      }
+
+      .android-feature-desc {
+        margin: 4px 0 0;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      /* 3D Flip Character Cards */
+      .chars-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .chars-hint {
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .btn-flip-all {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-soft);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .btn-flip-all:hover {
+        border-color: rgba(139, 92, 246, 0.6);
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+
+      .chars-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .chars-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .chars-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .card-perspective {
+        perspective: 1100px;
+        cursor: pointer;
+        height: 330px;
+        width: 100%;
+        text-align: left;
+        border-radius: 12px;
+      }
+
+      .card-3d-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .card-3d-inner.is-flipped {
+        transform: rotateY(180deg);
+      }
+
+      .card-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .card-face-front {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        background-color: var(--bg-alt);
+        transition: border-color 150ms ease;
+      }
+
+      .card-perspective:hover .card-face-front {
+        border-color: var(--purple-accent);
+      }
+
+      .card-portrait-wrap {
+        position: relative;
+        height: 225px;
+        width: 100%;
+        overflow: hidden;
+        background-color: #000000;
+      }
+
+      .card-portrait-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .card-portrait-scrim {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, #0b0814 0%, transparent 55%, transparent 100%);
+      }
+
+      .card-front-info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 4px 16px 14px;
+      }
+
+      .card-front-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-name {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-class {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--lilac);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .card-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+        text-align: center;
+      }
+
+      .stat-label {
+        margin: 0;
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      .stat-val {
+        margin: 2px 0 0;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .stat-val--vel {
+        color: var(--lilac);
+      }
+
+      .stat-val--des {
+        color: var(--lilac-bright);
+      }
+
+      .card-face-back {
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid rgba(168, 85, 247, 0.65);
+        background: linear-gradient(to bottom, #23163d 0%, #0b0814 100%);
+        padding: 20px;
+      }
+
+      .card-back-meta {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--lilac);
+      }
+
+      .card-back-name {
+        margin: 4px 0 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-back-summary {
+        margin: 8px 0 0;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      .card-back-combo {
+        margin-top: 16px;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+      }
+
+      .card-back-combo-title {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--lilac-bright);
+      }
+
+      .card-back-combo-desc {
+        margin: 6px 0 0;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #e4ddf5;
+      }
+
+      .card-back-hint {
+        margin: 0;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .modal-legal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .modal-legal-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .modal-legal-links a {
+        color: var(--lilac);
+        transition: color 150ms ease;
+      }
+
+      .modal-legal-links a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= STICKY HEADER ================= -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#inicio" class="brand-link" data-nav-home="inicio" aria-label="Go Design Home">
+          <img
+            src="./assets/aistudio/gdh-logo-3_6ab1ae64.png"
+            alt="Go Design Home"
+            class="brand-logo"
+            referrerpolicy="no-referrer"
+          />
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="#lancamentos" class="nav-item" data-nav-home="lancamentos">Lançamentos</a>
+          <button type="button" class="nav-item" data-open-product="frameplay">Frameplay</button>
+          <button
+            type="button"
+            class="nav-item nav-item--accent"
+            data-open-product="master-profile"
+          >
+            Master Profile
+          </button>
+          <a href="#estudio" class="nav-item" data-nav-home="estudio">Estúdio</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href="#lancamentos"
+            class="btn-primary btn-header-cta"
+            data-nav-home="lancamentos"
+          >
+            Explorar Lançamentos
+          </a>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="mobile-menu-btn"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg id="icon-menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+            <svg id="icon-menu-close" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div id="mobile-drawer" class="mobile-drawer hidden">
+        <nav class="mobile-nav" aria-label="Navegação mobile">
+          <a href="#lancamentos" class="mobile-nav-link" data-nav-home="lancamentos">Lançamentos</a>
+          <button type="button" class="mobile-nav-link" data-open-product="frameplay">
+            Frameplay
+          </button>
+          <button type="button" class="mobile-nav-link" data-open-product="master-profile">
+            Master Profile
+          </button>
+          <a href="#estudio" class="mobile-nav-link" data-nav-home="estudio">Estúdio</a>
+          <a
+            href="#lancamentos"
+            class="btn-primary mobile-nav-cta"
+            data-nav-home="lancamentos"
+          >
+            Explorar Lançamentos
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ================= MAIN HOME VIEW ================= -->
+    <main id="home-view">
+      <!-- HERO SPOTLIGHT SHOWCASE -->
+      <section id="inicio" class="hero-section" aria-label="Destaques do estúdio">
+        <div class="hero-stage">
+          <div class="hero-backdrops" id="hero-backdrops"></div>
+
+          <div class="container hero-content-wrap">
+            <div class="hero-copy" id="hero-copy"></div>
+          </div>
+
+          <div class="hero-switcher-bar">
+            <div class="container">
+              <div class="hero-switcher-grid" id="hero-switcher"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELEASES SHOWCASE -->
+      <section id="lancamentos" class="container releases-section" aria-labelledby="lancamentos-heading">
+        <div class="section-header-row">
+          <div>
+            <p class="section-kicker">Catálogo Android · 2026</p>
+            <h2 id="lancamentos-heading" class="section-title">Nossos Lançamentos</h2>
+            <p class="section-lead">
+              Conheça nossos dois primeiros lançamentos para Android, explore prévias interativas e acesse cada projeto diretamente.
+            </p>
+          </div>
+
+          <div
+            class="segmented-filter"
+            role="tablist"
+            aria-label="Filtrar lançamentos por categoria"
+            id="release-filters"
+          >
+            <button type="button" role="tab" class="filter-tab is-active" aria-selected="true" data-filter="all">
+              Todos os Lançamentos
+            </button>
+            <button type="button" role="tab" class="filter-tab" aria-selected="false" data-filter="app">
+              Apps Android
+            </button>
+            <button type="button" role="tab" class="filter-tab" aria-selected="false" data-filter="game">
+              Games Android
+            </button>
+          </div>
+        </div>
+
+        <div id="releases-grid" class="releases-grid"></div>
+
+        <!-- Upcoming Pipeline Strip -->
+        <div id="upcoming-strip" class="upcoming-strip">
+          <div>
+            <h3 class="upcoming-title">Em preparação no estúdio</h3>
+            <p class="upcoming-sub">
+              A vitrine cresce continuamente conforme novos apps e jogos Android entram em fase de lançamento.
+            </p>
+          </div>
+
+          <div class="upcoming-grid">
+            <div class="upcoming-item">
+              <div class="upcoming-meta">
+                <span class="upcoming-num tabular-nums">03.</span>
+                <span>App Android</span>
+                <span aria-hidden="true">·</span>
+                <span>Em concepção</span>
+              </div>
+              <h4>Novos pacotes de widgets e utilitários móveis</h4>
+              <p>
+                Ferramentas focadas em personalização da tela inicial, mídia e produtividade leve para o ecossistema Android.
+              </p>
+            </div>
+
+            <div class="upcoming-item">
+              <div class="upcoming-meta">
+                <span class="upcoming-num tabular-nums">04.</span>
+                <span>Game Android</span>
+                <span aria-hidden="true">·</span>
+                <span>Próxima temporada</span>
+              </div>
+              <h4>Novos territórios e expansões para Master Profile</h4>
+              <p>
+                Novos mapas de campanha, cartas épicas de equipamentos e desafios sazonais para o Modo Infinito e PvP.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDIO MANIFESTO SECTION -->
+      <section id="estudio" class="studio-section" aria-labelledby="estudio-heading">
+        <div class="container">
+          <div class="studio-grid">
+            <div class="studio-left">
+              <div>
+                <p class="section-kicker">Sobre o Estúdio</p>
+                <h2 id="estudio-heading" class="section-title">
+                  Onde design de jogos e aplicativos Android falam a mesma língua.
+                </h2>
+                <p class="studio-desc">
+                  Na Go Design Home, cada lançamento nasce com foco total na experiência de uso: seja um app de mídia com widgets para tela inicial como o Frameplay ou um jogo de cartas tático como o Master Profile, tudo é projetado para responder rápido e marcar presença no seu celular.
+                </p>
+              </div>
+
+              <div class="pillars-list">
+                <div class="pillar-row">
+                  <span class="pillar-num tabular-nums">01.</span>
+                  <div class="pillar-copy">
+                    <h3>Apps e games Android com a mesma exigência visual</h3>
+                    <p>
+                      Levamos a fluidez de um jogo para os controles do FramePlay e a clareza de um bom software para cada turno de Master Profile.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pillar-row">
+                  <span class="pillar-num tabular-nums">02.</span>
+                  <div class="pillar-copy">
+                    <h3>Feitos para o ritmo real do celular</h3>
+                    <p>
+                      Interfaces responsivas ao toque, leitura confortável em telas escuras e carregamento leve para usar ou jogar em qualquer lugar.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pillar-row">
+                  <span class="pillar-num tabular-nums">03.</span>
+                  <div class="pillar-copy">
+                    <h3>Catálogo vivo em constante evolução</h3>
+                    <p>
+                      FramePlay e Master Profile inauguram os lançamentos de 2026 da Go Design Home, preparando o terreno para novas atualizações e projetos.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-right">
+              <img
+                src="./assets/studio/studio_gdh_purple_1797962096993.jpg"
+                alt="Ambiente escuro de estúdio de design de apps e games Android com dispositivos móveis e protótipos de cartas iluminados em roxo"
+                referrerpolicy="no-referrer"
+                data-fallback="Go Design Home"
+              />
+              <div class="studio-art-scrim"></div>
+              <p class="studio-art-caption">
+                Desenvolvimento Independente · Apps e Games para Android
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= DEDICATED LEGAL PAGE VIEW (HASH ROUTED) ================= -->
+    <main id="legal-view" class="legal-page hidden" aria-live="polite"></main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col-brand">
+            <a href="#inicio" class="brand-link" data-nav-home="inicio" aria-label="Go Design Home">
+              <img
+                src="./assets/aistudio/gdh-logo-3_6ab1ae64.png"
+                alt="Go Design Home"
+                class="brand-logo brand-logo--sm"
+                referrerpolicy="no-referrer"
+              />
+            </a>
+            <p class="footer-brand-desc">
+              Vitrine oficial de lançamentos de apps e games autorais para Android da Go Design Home.
+            </p>
+            <div class="footer-contact">
+              <p class="footer-contact-label">Contato comercial e suporte</p>
+              <a href="mailto:godesignhome@gmail.com" class="footer-email-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>godesignhome@gmail.com</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col-nav">
+            <p class="footer-col-title">Lançamentos</p>
+            <ul class="footer-list">
+              <li>
+                <a href="#lancamentos" data-nav-home="lancamentos">Todos os Lançamentos</a>
+              </li>
+              <li>
+                <button type="button" data-open-product="frameplay">
+                  FramePlay (App Android)
+                </button>
+              </li>
+              <li>
+                <button type="button" data-open-product="master-profile">
+                  Master Profile (Game Android)
+                </button>
+              </li>
+              <li>
+                <a href="#estudio" data-nav-home="estudio">Sobre o Estúdio</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="footer-col-legal">
+            <p class="footer-col-title">Legal e Institucional</p>
+            <ul class="footer-list">
+              <li>
+                <a href="#politica-de-privacidade" class="footer-legal-link">
+                  Política de Privacidade do Site
+                </a>
+              </li>
+              <li>
+                <a href="#termos-de-uso" class="footer-legal-link">
+                  Termos de Uso do Site
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div class="footer-bottom-group">
+            <span class="tabular-nums">© 2026 Go Design Home</span>
+            <span aria-hidden="true">·</span>
+            <span class="font-mono tabular-nums cnpj-text">CNPJ: 22.852.668/0001-08</span>
+          </div>
+
+          <div class="footer-bottom-links">
+            <a href="#politica-de-privacidade">Política de Privacidade</a>
+            <span aria-hidden="true">·</span>
+            <a href="#termos-de-uso">Termos de Uso</a>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:godesignhome@gmail.com">godesignhome@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================= PRODUCT DETAIL MODAL ================= -->
+    <div
+      id="product-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-modal-title"
+    >
+      <div class="modal-shell" id="product-modal-shell">
+        <button
+          type="button"
+          id="modal-close-btn"
+          class="modal-close-btn"
+          aria-label="Fechar detalhes do produto"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="modal-scroll" id="product-modal-content"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var COMPANY = {
+          name: 'Go Design Home',
+          email: 'godesignhome@gmail.com',
+          cnpj: '22.852.668/0001-08',
+          logoUrl: './assets/aistudio/gdh-logo-3_6ab1ae64.png',
+        };
+
+        var ICONS = {
+          arrowRight:
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>',
+          download:
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+          shield:
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+          fileText:
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>',
+          chevronLeft:
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',
+          chevronRight:
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',
+          rotateCw:
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>',
+          arrowLeft:
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>',
+        };
+
+        var HERO_SLIDES = [
+          {
+            id: 'studio',
+            indexLabel: '01',
+            tabLabel: 'Estúdio',
+            tabMeta: 'Visão Geral',
+            kicker: 'Apps e Games para Android · Lançamentos 2026',
+            headline: 'Apps refinados e games autorais construídos para Android.',
+            description:
+              'Criamos experiências móveis com identidade própria — do widget carrossel musical FramePlay ao RPG de cartas em pixel art Master Profile.',
+            artworkUrl: './assets/master-profile/board_caverna.png',
+            artworkAlt:
+              'Cenário oficial da Caverna Profunda em pixel art com cristais roxos luminosos de Master Profile',
+            primaryCtaLabel: 'Explorar Lançamentos',
+            secondaryCtaLabel: 'Conhecer o Estúdio',
+            alignTop: true,
+          },
+          {
+            id: 'frameplay',
+            indexLabel: '02',
+            tabLabel: 'FramePlay',
+            tabMeta: 'App Android',
+            kicker: 'App Android · Widget Carrossel de Música · Disponível',
+            headline:
+              'FramePlay traz um widget carrossel em vidro translúcido para sua tela inicial.',
+            description:
+              'Controle Spotify, YouTube Music, Deezer e outros players em tempo real com 3 cards interativos, blur ajustável e acabamento elegante direto no Android.',
+            artworkUrl: './assets/frameplay/cover-frameplay.png',
+            artworkAlt: 'Capa oficial do app Android FramePlay com ícone de carrossel musical',
+            primaryCtaLabel: 'Ver Telas do FramePlay',
+            secondaryCtaLabel: 'Explorar Galeria',
+            productId: 'frameplay',
+          },
+          {
+            id: 'master-profile',
+            indexLabel: '03',
+            tabLabel: 'Master Profile',
+            tabMeta: 'Game Android',
+            kicker: 'Game Android · RPG de Cartas em Pixel Art · Lançamento em breve',
+            headline: 'Monte seu deck de 40 cartas e conquiste territórios em duelos 3x3.',
+            description:
+              'Escolha 3 heróis entre Humanos, Humanoides, Bestas e Monstros, equipe armas e itens em batalha e ative combos lendários nos modos Campanha, Partida Rápida, PvP e Infinito.',
+            artworkUrl: './assets/master-profile/bg_tavern.jpg',
+            artworkAlt: 'Cenário oficial da taverna em pixel art do jogo Android Master Profile',
+            logoUrl: './assets/master-profile/logos_logo.png',
+            primaryCtaLabel: 'Ver Telas e Heróis',
+            secondaryCtaLabel: 'Explorar Master Profile',
+            productId: 'master-profile',
+          },
+        ];
+
+        var RELEASES = [
+          {
+            id: 'frameplay',
+            title: 'FramePlay',
+            category: 'app',
+            categoryLabel: 'App Android',
+            formatLabel: 'Widget Carrossel de Música',
+            releaseYear: '2026',
+            statusLabel: 'Lançamento Android',
+            tagline:
+              'Widget carrossel de 3 cards para Android com controle em tempo real de Spotify, YouTube Music e Deezer.',
+            summary:
+              'Exibe a música anterior, atual e próxima direto na tela inicial do Android, com efeito Vidro Translúcido ou Pérola Fosco e ajuste fino de blur, opacidade e cantos.',
+            fullDescription:
+              'FramePlay conecta-se às notificações de mídia do Android para transformar sua tela inicial em um carrossel musical interativo. Toque nos cards laterais para voltar ou avançar faixas, personalize o estilo do vidro sobre o wallpaper e controle Spotify, YouTube Music, Deezer e outros players sem sair da home.',
+            artworkUrl: './assets/frameplay/cover-frameplay.png',
+            artworkAlt: 'Arte oficial de capa do aplicativo Android FramePlay',
+            iconUrl: './assets/frameplay/icon-frameplay.png',
+            platforms: ['Android', 'Spotify · YouTube Music · Deezer', 'Widget Carrossel 3 Cards'],
+            highlights: [
+              'Widget carrossel com 3 cards (faixa anterior, atual e próxima) e toque direto na tela inicial.',
+              'Personalização completa de visual: Vidro Translúcido, Pérola Fosco, intensidade de blur, opacidade e arredondamento.',
+              'Integração direta com notificações de mídia do Android para Spotify, YouTube Music, Deezer e áudios importados.',
+            ],
+            specs: [
+              { label: 'Plataforma', value: 'Android' },
+              { label: 'Tipo de Widget', value: 'Carrossel 3 Cards' },
+              { label: 'Players Compatíveis', value: 'Spotify, YT Music, Deezer' },
+              { label: 'Estilos', value: 'Vidro Translúcido · Pérola' },
+            ],
+            screenshots: [
+              {
+                id: 'fp-home',
+                src: './assets/frameplay/256945.jpg',
+                title: 'Widget na Tela Inicial',
+                caption:
+                  'Carrossel de 3 cards direto sobre o wallpaper do Android, mostrando capa, artista e botão Play/Pause instantâneo.',
+              },
+              {
+                id: 'fp-carousel',
+                src: './assets/frameplay/256947.jpg',
+                title: 'Player e Fila do Carrossel',
+                caption:
+                  'Arraste o card horizontalmente para trocar de faixa, teste fundos de visualização, importe áudios e fixe o widget com um toque.',
+              },
+              {
+                id: 'fp-style',
+                src: './assets/frameplay/256949.jpg',
+                title: 'Estilo, Blur e Vidro',
+                caption:
+                  'Escolha entre Vidro Translúcido ou Pérola Fosco e ajuste intensidade do blur, opacidade sobre o wallpaper e arredondamento dos cantos.',
+              },
+              {
+                id: 'fp-connect',
+                src: './assets/frameplay/256951.jpg',
+                title: 'Conexão com Seus Players',
+                caption:
+                  'Conecte às notificações de mídia do Android para controlar Spotify, YouTube Music, Deezer e outros players em tempo real.',
+              },
+            ],
+            androidFeatures: [
+              {
+                label: 'Carrossel 3 Cards',
+                detail: 'Visualize faixa anterior, atual e próxima com troca direta na tela inicial.',
+              },
+              {
+                label: 'Ajuste de Vidro e Blur',
+                detail:
+                  'Controle intensidade do blur, opacidade e curvatura para combinar com seu wallpaper.',
+              },
+              {
+                label: 'Multi-Player Android',
+                detail:
+                  'Sincronização em tempo real com Spotify, YouTube Music, Deezer e arquivos locais.',
+              },
+            ],
+          },
+          {
+            id: 'master-profile',
+            title: 'Master Profile',
+            category: 'game',
+            categoryLabel: 'Game Android',
+            formatLabel: 'RPG de Cartas em Pixel Art',
+            releaseYear: '2026',
+            statusLabel: 'Em breve',
+            comingSoon: true,
+            tagline:
+              'Duelos táticos 3x3 em pixel art para Android com decks de 40 cartas, equipamentos, combos exclusivos e modo campanha.',
+            summary:
+              'Monte seu time com 3 personagens, equipe armas e itens em tempo real por turnos e avance por territórios como a Floresta Escura e o Vale das Pedras.',
+            fullDescription:
+              'Master Profile é um RPG de cartas tático em pixel art desenvolvido para Android. Em batalhas 3x3 com até 3 ações por turno, você equipa armas, armaduras e itens alquímicos para fortalecer FOR, DEF, VEL e DES dos seus heróis, desbloqueia combos exclusivos de personagem e progride por 100 conquistas nos modos Campanha, Partida Rápida, PvP e Infinito.',
+            artworkUrl: './assets/master-profile/bg_tavern.jpg',
+            artworkAlt: 'Cenário oficial da taverna medieval em pixel art de Master Profile',
+            logoOverlayUrl: './assets/master-profile/logos_logo.png',
+            platforms: [
+              'Android',
+              'Campanha · Partida Rápida · PvP · Infinito',
+              'Decks de 40 Cartas',
+            ],
+            highlights: [
+              'Combate estratégico 3x3 por turnos com 3 ações por rodada e gestão de HP, FOR, DEF, VEL e DES.',
+              'Personalização profunda de baralhos com 3 personagens, equipamentos (Normal, Raro e Épico) e itens táticos.',
+              'Campanha narrativa ilustrada por regiões (Floresta Escura, Vale das Pedras e mais) além de 100 conquistas.',
+            ],
+            specs: [
+              { label: 'Plataforma', value: 'Android' },
+              { label: 'Gênero', value: 'RPG de Cartas Pixel Art' },
+              { label: 'Estrutura do Deck', value: '40 cartas (3 Pers. · Equips · Itens)' },
+              { label: 'Modos de Jogo', value: 'Campanha · Rápida · PvP · Infinito' },
+            ],
+            screenshots: [
+              {
+                id: 'mp-lobby',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150544.png',
+                title: 'Lobby da Taverna',
+                caption:
+                  'Hub principal em pixel art com desafios diários (como Equipamento Enxuto) e acesso direto a Partida Rápida, Campanha, Modo PvP e Infinito.',
+              },
+              {
+                id: 'mp-battle-forest',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150703.png',
+                title: 'Batalha — Floresta Escura',
+                caption:
+                  'Duelo tático 3x3 contra Kaelen, o Guia das Sombras, combinando cartas de armas, capas e escudos na mão em 3 ações por turno.',
+              },
+              {
+                id: 'mp-battle-valley',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150729.png',
+                title: 'Batalha — Vale das Pedras',
+                caption:
+                  'Enfrente Tarek, o Batedor das Dunas, usando poções de cura, itens de efeito mágico e armaduras para proteger seu trio na arena.',
+              },
+              {
+                id: 'mp-decks',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150616.png',
+                title: 'Montagem de Decks',
+                caption:
+                  'Organize até 3 baralhos válidos de 40 cartas combinando 3 personagens (Besta, Humanoide, Humano, Monstro), equipamentos e itens.',
+              },
+              {
+                id: 'mp-profile',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150818.png',
+                title: 'Ficha de Personagem e Combos',
+                caption:
+                  'Inspecione a história, os atributos base e o Combo exclusivo de cada carta — como Lamento Gélido do espectro Persiank.',
+              },
+              {
+                id: 'mp-story',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150900.png',
+                title: 'Narrativa da Campanha',
+                caption:
+                  'Cenas ilustradas em pixel art contam a história dos territórios, começando por A Queda da Floresta Santa.',
+              },
+              {
+                id: 'mp-achievements',
+                src: './assets/master-profile/screens_Captura_de_tela_2026-12-22_150642.png',
+                title: 'Sistema de 100 Conquistas',
+                caption:
+                  'Cumpra metas de batalha, equipamentos e alquimia para resgatar moedas e desbloquear o Modo Infinito.',
+              },
+            ],
+            characterCards: [
+              {
+                id: 'char-aisha',
+                name: 'Aisha',
+                raceClass: 'Humanoide',
+                portraitUrl: './assets/master-profile/char_aisha.png',
+                hp: 100,
+                forca: 14,
+                defesa: 10,
+                velocidade: 16,
+                destreza: 18,
+                summary: 'Nobre sombria especialista em golpes precisos e controle elegante da mesa.',
+                comboTitle: 'Corte Carmesim',
+                tacticalEffect:
+                  'Combina adagas e amuletos raros para elevar Destreza e aplicar pressão constante sobre a linha frontal inimiga.',
+              },
+              {
+                id: 'char-cornelius',
+                name: 'Cornelius',
+                raceClass: 'Humano',
+                portraitUrl: './assets/master-profile/char_cornelius.png',
+                hp: 100,
+                forca: 11,
+                defesa: 9,
+                velocidade: 15,
+                destreza: 17,
+                summary: 'Alquimista imprevisível que domina poções, elixires e efeitos táticos.',
+                comboTitle: 'Mistura Arcana',
+                tacticalEffect:
+                  'Potencializa cartas de itens e poções em campo, virando turnos difíceis com bônus inesperados para o trio aliado.',
+              },
+              {
+                id: 'char-drakson',
+                name: 'Drakson',
+                raceClass: 'Monstro',
+                portraitUrl: './assets/master-profile/char_drakson.png',
+                hp: 120,
+                forca: 20,
+                defesa: 16,
+                velocidade: 8,
+                destreza: 9,
+                summary: 'Colosso de batalha capaz de esmagar escudos com força bruta implacável.',
+                comboTitle: 'Impacto Sísmico',
+                tacticalEffect:
+                  'Equipa armaduras pesadas e martelos épicos para sustentar dano alto e dominar os confrontos diretos no centro da arena.',
+              },
+              {
+                id: 'char-drago-sin',
+                name: 'Drago Sin',
+                raceClass: 'Besta',
+                portraitUrl: './assets/master-profile/char_drago_sin.png',
+                hp: 100,
+                forca: 15,
+                defesa: 11,
+                velocidade: 18,
+                destreza: 16,
+                summary: 'Arqueiro draconiano veloz que ataca primeiro e pune defesas abertas.',
+                comboTitle: 'Chuva das Sombras',
+                tacticalEffect:
+                  'Tira máximo proveito de arcos raros e botas de velocidade para agir antes do adversário e eliminar alvos críticos.',
+              },
+            ],
+          },
+        ];
+
+        var LEGAL_PAGES = {
+          'politica-de-privacidade': {
+            pageTitle: 'Política de Privacidade do Site | Go Design Home',
+            kicker: 'Site Oficial Go Design Home · Última atualização: 22 de dezembro de 2026',
+            title: 'Política de Privacidade do Site',
+            intro:
+              'Esta Política de Privacidade explica como o site institucional da <strong>Go Design Home</strong> (CNPJ 22.852.668/0001-08) trata informações durante a sua navegação nesta vitrine de lançamentos de aplicativos e jogos para Android.',
+            sections: [
+              {
+                heading: '1. Natureza estática do site e ausência de coleta ativa',
+                paragraphs: [
+                  'Este site tem caráter exclusivamente informativo e institucional, criado para apresentar os projetos desenvolvidos pela Go Design Home, como o aplicativo FramePlay e o jogo Master Profile.',
+                ],
+                bullets: [
+                  '<strong>Sem cadastro ou contas de usuário:</strong> Não exigimos criação de conta, login, formulários pessoais ou envio de documentos para navegar pelo site.',
+                  '<strong>Sem cookies publicitários ou rastreamento:</strong> Este site não utiliza cookies de anúncios, pixels de remarketing ou ferramentas de rastreamento comercial de comportamento entre sites.',
+                  '<strong>Dados pessoais não coletados automaticamente:</strong> Não coletamos nome, CPF, telefone, localização precisa ou dados bancários de visitantes do site.',
+                ],
+              },
+              {
+                heading: '2. Dados técnicos de infraestrutura e carregamento',
+                paragraphs: [
+                  'Para que as páginas sejam carregadas com segurança e estabilidade no seu navegador, os servidores de hospedagem e rede podem processar registros técnicos padrão de acesso (como endereço IP, tipo de navegador, dispositivo e data/hora da requisição), mantidos estritamente para proteção contra abusos e funcionamento técnico do site.',
+                  'O site também utiliza fontes tipográficas carregadas via Google Fonts para garantir a padronização visual das páginas; o tráfego técnico dessa requisição segue as práticas de privacidade do provedor de fontes.',
+                ],
+              },
+              {
+                heading: '3. Contato voluntário por e-mail',
+                paragraphs: [
+                  'Quando você envia uma mensagem voluntariamente para o nosso canal oficial <a href="mailto:godesignhome@gmail.com" class="legal-inline-link">godesignhome@gmail.com</a>, utilizamos o seu endereço de e-mail e o conteúdo da mensagem exclusivamente para responder à sua dúvida comercial, solicitação de suporte ou demanda institucional. Não vendemos, alugamos nem compartilhamos contatos recebidos com terceiros.',
+                ],
+              },
+              {
+                heading: '4. Políticas específicas dos aplicativos e jogos',
+                paragraphs: [
+                  'Esta Política de Privacidade aplica-se exclusivamente à navegação neste site. Cada software desenvolvido pela Go Design Home possui documentação própria adequada às suas permissões e funcionamento no sistema Android. Para consultar a política específica do aplicativo FramePlay, acesse a <a href="#frameplay-privacidade" class="legal-inline-link">Política de Privacidade do FramePlay</a>.',
+                ],
+              },
+              {
+                heading: '5. Links para plataformas externas',
+                paragraphs: [
+                  'Este site pode apresentar referências ou links para páginas oficiais de distribuição, como a Google Play Store. Ao sair deste domínio, o tratamento de dados passa a ser regido pelas políticas de privacidade da respectiva plataforma externa.',
+                ],
+              },
+              {
+                heading: '6. Seus direitos (LGPD)',
+                paragraphs: [
+                  'Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD), você pode solicitar confirmação de tratamento, esclarecimentos ou exclusão de eventuais mensagens enviadas ao nosso e-mail de atendimento a qualquer momento.',
+                ],
+              },
+              {
+                heading: '7. Atualizações e contato do controlador',
+                paragraphs: [
+                  'Podemos revisar esta Política de Privacidade do Site sempre que houver mudanças estruturais nas páginas ou novas exigências legais. A data exibida no topo indica a versão vigente.',
+                  '<strong>Controlador:</strong> Go Design Home · CNPJ 22.852.668/0001-08 · E-mail: <a href="mailto:godesignhome@gmail.com" class="legal-inline-link">godesignhome@gmail.com</a>.',
+                ],
+              },
+            ],
+            crossLinks: [
+              { label: 'Termos de Uso do Site', href: '#termos-de-uso' },
+              { label: 'Privacidade do FramePlay', href: '#frameplay-privacidade' },
+            ],
+          },
+          'termos-de-uso': {
+            pageTitle: 'Termos de Uso do Site | Go Design Home',
+            kicker: 'Site Oficial Go Design Home · Última atualização: 22 de dezembro de 2026',
+            title: 'Termos de Uso do Site',
+            intro:
+              'Estes Termos de Uso regulam o acesso e a navegação no site oficial da <strong>Go Design Home</strong> (CNPJ 22.852.668/0001-08). Ao visitar ou utilizar as páginas deste site, você concorda com as condições abaixo.',
+            sections: [
+              {
+                heading: '1. Finalidade do site',
+                paragraphs: [
+                  'Este site atua como vitrine institucional e central de divulgação dos lançamentos de aplicativos e jogos desenvolvidos pela Go Design Home para a plataforma Android — incluindo informações, capturas de tela, fichas técnicas e canais oficiais de contato.',
+                ],
+              },
+              {
+                heading: '2. Condições de navegação e uso permitido',
+                paragraphs: [
+                  'O acesso ao site é gratuito e destinado à consulta informativa pessoal ou comercial. Ao navegar por estas páginas, você concorda em não:',
+                ],
+                bullets: [
+                  'Copiar, redistribuir comercialmente, modificar ou republicar textos, artes, capturas de tela ou código deste site sem autorização prévia por escrito da Go Design Home.',
+                  'Utilizar scripts automatizados, raspagem massiva de dados ou práticas que prejudiquem a estabilidade, a segurança ou a disponibilidade do site.',
+                  'Empregar a marca, o logotipo ou o conteúdo deste site para fins enganosos, ilícitos ou que sugiram parceria inexistente com a Go Design Home.',
+                ],
+              },
+              {
+                heading: '3. Propriedade intelectual',
+                paragraphs: [
+                  'Todos os direitos sobre a identidade visual, logotipo Go Design Home, textos, layout, elementos gráficos, artes promocionais do aplicativo FramePlay e personagens, cartas e cenários em pixel art do jogo Master Profile pertencem exclusivamente à Go Design Home ou a seus respectivos licenciadores, sendo protegidos pela legislação vigente de direitos autorais e propriedade industrial.',
+                ],
+              },
+              {
+                heading: '4. Informações sobre lançamentos e projetos em desenvolvimento',
+                paragraphs: [
+                  'Títulos sinalizados como <strong>"Lançamento em breve"</strong> e botões de download temporariamente desativados refletem o cronograma atual de publicação na Google Play Store. As telas, mecânicas, descrições e especificações exibidas têm caráter informativo e podem ser atualizadas a qualquer momento sem aviso prévio.',
+                ],
+              },
+              {
+                heading: '5. Termos específicos dos softwares',
+                paragraphs: [
+                  'Estes Termos de Uso regem exclusivamente o uso deste site institucional. O download, a instalação e a utilização de cada aplicativo ou jogo distribuído pela Go Design Home estão sujeitos aos termos e políticas próprios de cada produto — como os <a href="#frameplay-termos" class="legal-inline-link">Termos de Uso do FramePlay</a>.',
+                ],
+              },
+              {
+                heading: '6. Disponibilidade e limitação de responsabilidade',
+                paragraphs: [
+                  'Este site é fornecido "como está" e "conforme disponível". Embora nos empenhemos para manter as páginas seguras, rápidas e atualizadas, a Go Design Home não garante acesso ininterrupto nem se responsabiliza por falhas de conexão, incompatibilidades de navegadores desatualizados ou conteúdos de páginas externas eventualmente indicadas.',
+                ],
+              },
+              {
+                heading: '7. Privacidade, alterações e contato',
+                paragraphs: [
+                  'O tratamento de informações durante a navegação neste site segue a nossa <a href="#politica-de-privacidade" class="legal-inline-link">Política de Privacidade do Site</a>.',
+                  'Estes Termos são regidos pelas leis da República Federativa do Brasil e podem ser atualizados periodicamente, passando a vigorar a partir da data indicada no topo desta página. Para dúvidas comerciais ou solicitações legais, entre em contato pelo e-mail <a href="mailto:godesignhome@gmail.com" class="legal-inline-link">godesignhome@gmail.com</a> (Go Design Home — CNPJ 22.852.668/0001-08).',
+                ],
+              },
+            ],
+            crossLinks: [
+              { label: 'Política de Privacidade do Site', href: '#politica-de-privacidade' },
+              { label: 'Termos do FramePlay', href: '#frameplay-termos' },
+            ],
+          },
+          'frameplay-privacidade': {
+            pageTitle: 'Política de Privacidade — FramePlay | Go Design Home',
+            appIcon: './assets/frameplay/icon-frameplay.png',
+            appIconAlt: 'Ícone do app FramePlay',
+            kicker: 'Aplicativo Android · Última atualização: 21 de dezembro de 2026',
+            title: 'Política de Privacidade — FramePlay',
+            intro:
+              'Esta Política de Privacidade descreve como o FramePlay ("nós", "nosso" ou "aplicativo"), desenvolvido por Go Design Home, lida com informações quando você utiliza o widget de controle e reprodução de mídia no Android.',
+            sections: [
+              {
+                heading: '1. Dados que acessamos e como são usados',
+                paragraphs: [
+                  'O FramePlay funciona como um widget para exibir informações e controlar players de mídia externos instalados no seu dispositivo, sem exigir criação de conta ou cadastro pessoal.',
+                ],
+                bullets: [
+                  '<strong>Acesso a sessões de mídia e notificações:</strong> Quando você concede a permissão de Acesso a Notificações (Notification Listener) ou controle de sessões de mídia do Android, o aplicativo lê exclusivamente informações técnicas da reprodução em andamento (como título da faixa, nome do artista, álbum, capa da mídia, estado de reprodução e controles de pausa/avançar/voltar) para exibi-las e operá-las no widget.',
+                  '<strong>Sem leitura de mensagens pessoais:</strong> Embora o Android utilize o canal de notificações para integrar sessões de mídia, o FramePlay não lê, registra, indexa nem armazena conteúdo de mensagens pessoais, e-mails, notificações bancárias ou de outros aplicativos não relacionados à reprodução de mídia.',
+                  '<strong>Preferências locais do widget:</strong> Configurações visuais, temas, layout e ajustes do widget ficam armazenados localmente no próprio aparelho.',
+                  '<strong>Dados pessoais não coletados:</strong> Não coletamos nome, e-mail, telefone, localização, contatos ou identificadores pessoais.',
+                ],
+              },
+              {
+                heading: '2. Processamento local e compartilhamento de dados',
+                paragraphs: [],
+                bullets: [
+                  '<strong>Processamento 100% local:</strong> Todas as informações de mídia e controles são processados em tempo real exclusivamente na memória do seu dispositivo. Nenhum dado de reprodução, histórico de músicas ou conteúdo de notificações é enviado para servidores externos, nuvem ou terceiros.',
+                  '<strong>Não venda de dados:</strong> Não vendemos, alugamos nem compartilhamos dados de usuários com terceiros.',
+                ],
+              },
+              {
+                heading: '3. Serviços de terceiros e monetização',
+                paragraphs: [
+                  'Caso uma versão futura do FramePlay incorpore recursos opcionais (como compras no aplicativo, anúncios ou análise técnica de falhas), esses serviços poderão processar dados técnicos limitados do dispositivo conforme as políticas dos respectivos fornecedores, e esta Política de Privacidade será atualizada antes da publicação. Na versão atual sem SDKs de publicidade, nenhum dado é compartilhado para fins comerciais ou publicitários.',
+                ],
+              },
+              {
+                heading: '4. Retenção e controle pelo usuário',
+                paragraphs: [
+                  'Os metadados de mídia exibidos no widget são temporários e substituídos conforme a reprodução muda.',
+                  'Você pode revogar o acesso a notificações/mídia a qualquer momento nas Configurações do Android &gt; Aplicativos &gt; Acesso especial &gt; Acesso a notificações, limpar os dados do aplicativo ou desinstalá-lo.',
+                ],
+              },
+              {
+                heading: '5. Privacidade infantil',
+                paragraphs: [
+                  'O FramePlay não é direcionado a crianças menores de 13 anos e não coleta intencionalmente informações pessoais de crianças.',
+                ],
+              },
+              {
+                heading: '6. Alterações nesta política',
+                paragraphs: [
+                  'Podemos atualizar esta Política de Privacidade para refletir melhorias no aplicativo ou exigências do Google Play. A data de "Última atualização" no topo indicará a revisão vigente.',
+                ],
+              },
+              {
+                heading: '7. Contato',
+                paragraphs: [
+                  'Para dúvidas ou solicitações sobre privacidade relacionadas ao FramePlay, entre em contato pelo e-mail de suporte informado na página do aplicativo na Google Play Store ou diretamente em <a href="mailto:godesignhome@gmail.com" class="legal-inline-link">godesignhome@gmail.com</a>.',
+                ],
+              },
+            ],
+            crossLinks: [
+              { label: 'Termos de Uso do FramePlay', href: '#frameplay-termos' },
+              { label: 'Privacidade do Site', href: '#politica-de-privacidade' },
+            ],
+          },
+          'frameplay-termos': {
+            pageTitle: 'Termos de Uso — FramePlay | Go Design Home',
+            appIcon: './assets/frameplay/icon-frameplay.png',
+            appIconAlt: 'Ícone do app FramePlay',
+            kicker: 'Aplicativo Android · Última atualização: 21 de dezembro de 2026',
+            title: 'Termos de Uso — FramePlay',
+            intro:
+              'Estes Termos de Uso regulam a instalação e a utilização do aplicativo Android FramePlay, desenvolvido por Go Design Home (CNPJ 22.852.668/0001-08). Ao instalar ou utilizar o aplicativo, você concorda com as condições descritas abaixo.',
+            sections: [
+              {
+                heading: '1. Objeto e licença de uso',
+                paragraphs: [
+                  'A Go Design Home concede a você uma licença pessoal, limitada, não exclusiva, intransferível e revogável para baixar, instalar e utilizar o aplicativo FramePlay em dispositivos Android compatíveis exclusivamente para uso pessoal e não comercial.',
+                ],
+              },
+              {
+                heading: '2. Funcionamento do FramePlay e permissões do Android',
+                paragraphs: [
+                  'O FramePlay opera como um widget carrossel na tela inicial do Android para exibir informações de reprodução e controlar players externos instalados no seu dispositivo (como Spotify, YouTube Music, Deezer e players locais).',
+                ],
+                bullets: [
+                  '<strong>Permissão de Acesso a Notificações:</strong> Para sincronizar a faixa em reprodução e operar os controles de mídia, é necessário autorizar o acesso às notificações de mídia nas configurações do Android.',
+                  '<strong>Serviços de terceiros:</strong> A reprodução de conteúdo depende dos aplicativos externos instalados e das respectivas contas ou assinaturas mantidas pelo usuário junto a cada serviço.',
+                ],
+              },
+              {
+                heading: '3. Uso adequado e restrições',
+                paragraphs: ['Ao utilizar o FramePlay, você concorda em não:'],
+                bullets: [
+                  'Copiar, modificar, descompilar, realizar engenharia reversa ou redistribuir o código, a interface ou os recursos visuais do aplicativo sem autorização prévia por escrito.',
+                  'Utilizar o aplicativo para finalidades ilícitas, abusivas ou em desacordo com as políticas da Google Play Store.',
+                ],
+              },
+              {
+                heading: '4. Propriedade intelectual',
+                paragraphs: [
+                  'Todas as marcas, logotipos, interfaces, códigos, artes e textos relacionados ao FramePlay pertencem exclusivamente à Go Design Home e são protegidos pela legislação de propriedade intelectual.',
+                ],
+              },
+              {
+                heading: '5. Disponibilidade e limitação de responsabilidade',
+                paragraphs: [
+                  'O FramePlay é fornecido "como está" e "conforme disponível". Embora mantenhamos atualizações contínuas para preservar compatibilidade e desempenho, a Go Design Home não se responsabiliza por alterações técnicas em players externos ou modificações de fabricantes no sistema Android.',
+                ],
+              },
+              {
+                heading: '6. Privacidade',
+                paragraphs: [
+                  'O funcionamento local e o tratamento de informações técnicas de mídia seguem integralmente a <a href="#frameplay-privacidade" class="legal-inline-link">Política de Privacidade do FramePlay</a>.',
+                ],
+              },
+              {
+                heading: '7. Alterações nos Termos e Contato',
+                paragraphs: [
+                  'Podemos atualizar estes Termos de Uso para acompanhar evoluções do aplicativo ou diretrizes da Google Play Store. A data de "Última atualização" no topo indica a versão vigente.',
+                  'Para suporte ou contato comercial, escreva para <a href="mailto:godesignhome@gmail.com" class="legal-inline-link">godesignhome@gmail.com</a> (Go Design Home — CNPJ 22.852.668/0001-08).',
+                ],
+              },
+            ],
+            crossLinks: [
+              { label: 'Privacidade do FramePlay', href: '#frameplay-privacidade' },
+              { label: 'Termos do Site', href: '#termos-de-uso' },
+            ],
+          },
+        };
+
+        var state = {
+          heroSlideId: 'studio',
+          filter: 'all',
+          modalProductId: null,
+          fpShotIdx: 0,
+          mpTab: 'screenshots',
+          mpShotIdx: 0,
+          flippedCards: {},
+          mobileMenuOpen: false,
+        };
+
+        var els = {
+          homeView: document.getElementById('home-view'),
+          legalView: document.getElementById('legal-view'),
+          heroBackdrops: document.getElementById('hero-backdrops'),
+          heroCopy: document.getElementById('hero-copy'),
+          heroSwitcher: document.getElementById('hero-switcher'),
+          releaseFilters: document.getElementById('release-filters'),
+          releasesGrid: document.getElementById('releases-grid'),
+          upcomingStrip: document.getElementById('upcoming-strip'),
+          modal: document.getElementById('product-modal'),
+          modalShell: document.getElementById('product-modal-shell'),
+          modalContent: document.getElementById('product-modal-content'),
+          modalCloseBtn: document.getElementById('modal-close-btn'),
+          mobileMenuToggle: document.getElementById('mobile-menu-toggle'),
+          mobileDrawer: document.getElementById('mobile-drawer'),
+          iconMenuOpen: document.getElementById('icon-menu-open'),
+          iconMenuClose: document.getElementById('icon-menu-close'),
+        };
+
+        function escapeHtml(text) {
+          return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function pad2(num) {
+          return num < 10 ? '0' + num : String(num);
+        }
+
+        function attachImageFallbacks(root) {
+          var imgs = (root || document).querySelectorAll('img[data-fallback]');
+          imgs.forEach(function (img) {
+            if (img.dataset.fallbackBound) return;
+            img.dataset.fallbackBound = '1';
+            img.addEventListener('error', function () {
+              var fallback = document.createElement('div');
+              fallback.className = 'img-fallback';
+              fallback.textContent = img.getAttribute('data-fallback') || 'Go Design Home';
+              if (img.parentNode) {
+                img.parentNode.replaceChild(fallback, img);
+              }
+            });
+          });
+        }
+
+        /* ================= MOBILE MENU ================= */
+        function setMobileMenu(open) {
+          state.mobileMenuOpen = open;
+          els.mobileDrawer.classList.toggle('hidden', !open);
+          els.iconMenuOpen.classList.toggle('hidden', open);
+          els.iconMenuClose.classList.toggle('hidden', !open);
+          els.mobileMenuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          els.mobileMenuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+        }
+
+        els.mobileMenuToggle.addEventListener('click', function () {
+          setMobileMenu(!state.mobileMenuOpen);
+        });
+
+        /* ================= HERO RENDERING ================= */
+        function initHeroBackdrops() {
+          var html = HERO_SLIDES.map(function (slide) {
+            var activeClass = slide.id === state.heroSlideId ? ' is-active' : '';
+            var topClass = slide.alignTop ? ' hero-bg-slide--top' : '';
+            return (
+              '<div class="hero-bg-slide' +
+              activeClass +
+              topClass +
+              '" data-hero-bg="' +
+              slide.id +
+              '" aria-hidden="' +
+              (slide.id === state.heroSlideId ? 'false' : 'true') +
+              '">' +
+              '<img src="' +
+              slide.artworkUrl +
+              '" alt="' +
+              escapeHtml(slide.artworkAlt) +
+              '" referrerpolicy="no-referrer" data-fallback="' +
+              escapeHtml(slide.tabLabel) +
+              '" />' +
+              '</div>'
+            );
+          }).join('');
+
+          els.heroBackdrops.innerHTML =
+            html + '<div class="hero-scrim-x"></div><div class="hero-scrim-y"></div>';
+          attachImageFallbacks(els.heroBackdrops);
+        }
+
+        function renderHero() {
+          var activeSlide =
+            HERO_SLIDES.find(function (s) {
+              return s.id === state.heroSlideId;
+            }) || HERO_SLIDES[0];
+
+          els.heroBackdrops.querySelectorAll('[data-hero-bg]').forEach(function (node) {
+            var isMatch = node.getAttribute('data-hero-bg') === activeSlide.id;
+            node.classList.toggle('is-active', isMatch);
+            node.setAttribute('aria-hidden', isMatch ? 'false' : 'true');
+          });
+
+          var logoHtml = activeSlide.logoUrl
+            ? '<div class="hero-slide-logo-wrap"><img src="' +
+              activeSlide.logoUrl +
+              '" alt="' +
+              escapeHtml(activeSlide.tabLabel) +
+              '" class="hero-slide-logo" referrerpolicy="no-referrer" /></div>'
+            : '';
+
+          var secondaryHtml = activeSlide.productId
+            ? '<button type="button" class="hero-secondary-link" data-open-product="' +
+              activeSlide.productId +
+              '"><span>' +
+              escapeHtml(activeSlide.secondaryCtaLabel) +
+              '</span></button>'
+            : '<a href="#estudio" class="hero-secondary-link" data-nav-home="estudio"><span>' +
+              escapeHtml(activeSlide.secondaryCtaLabel) +
+              '</span></a>';
+
+          els.heroCopy.innerHTML =
+            '<p class="hero-kicker">' +
+            escapeHtml(activeSlide.kicker) +
+            '</p>' +
+            logoHtml +
+            '<h1 class="hero-headline">' +
+            escapeHtml(activeSlide.headline) +
+            '</h1>' +
+            '<p class="hero-description">' +
+            escapeHtml(activeSlide.description) +
+            '</p>' +
+            '<div class="hero-cta-row">' +
+            '<button type="button" class="btn-primary btn-hero-primary" id="hero-primary-cta">' +
+            '<span>' +
+            escapeHtml(activeSlide.primaryCtaLabel) +
+            '</span>' +
+            ICONS.arrowRight +
+            '</button>' +
+            secondaryHtml +
+            '</div>';
+
+          var primaryBtn = document.getElementById('hero-primary-cta');
+          if (primaryBtn) {
+            primaryBtn.addEventListener('click', function () {
+              if (activeSlide.productId) {
+                openProductModal(activeSlide.productId);
+              } else {
+                var target = document.getElementById('lancamentos');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+              }
+            });
+          }
+
+          els.heroSwitcher.innerHTML = HERO_SLIDES.map(function (slide) {
+            var isSelected = slide.id === activeSlide.id;
+            return (
+              '<button type="button" class="hero-switch-btn' +
+              (isSelected ? ' is-active' : '') +
+              '" data-hero-switch="' +
+              slide.id +
+              '" aria-pressed="' +
+              (isSelected ? 'true' : 'false') +
+              '">' +
+              '<span class="hero-switch-indicator" aria-hidden="true"></span>' +
+              '<span class="hero-switch-main">' +
+              '<span class="hero-switch-idx tabular-nums">' +
+              escapeHtml(slide.indexLabel) +
+              '</span>' +
+              '<span class="hero-switch-title">' +
+              escapeHtml(slide.tabLabel) +
+              '</span>' +
+              '</span>' +
+              '<span class="hero-switch-meta">' +
+              escapeHtml(slide.tabMeta) +
+              '</span>' +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        els.heroSwitcher.addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-hero-switch]');
+          if (!btn) return;
+          state.heroSlideId = btn.getAttribute('data-hero-switch');
+          renderHero();
+        });
+
+        /* ================= RELEASES RENDERING ================= */
+        function renderReleases() {
+          var list =
+            state.filter === 'all'
+              ? RELEASES
+              : RELEASES.filter(function (item) {
+                  return item.category === state.filter;
+                });
+
+          var isSingle = list.length === 1;
+          els.releasesGrid.classList.toggle('is-single', isSingle);
+          els.upcomingStrip.classList.toggle('hidden', state.filter !== 'all');
+
+          els.releaseFilters.querySelectorAll('[data-filter]').forEach(function (tab) {
+            var isActive = tab.getAttribute('data-filter') === state.filter;
+            tab.classList.toggle('is-active', isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+
+          els.releasesGrid.innerHTML = list
+            .map(function (product) {
+              var logoOverlayHtml = product.logoOverlayUrl
+                ? '<div class="release-logo-overlay"><img src="' +
+                  product.logoOverlayUrl +
+                  '" alt="Logo oficial ' +
+                  escapeHtml(product.title) +
+                  '" referrerpolicy="no-referrer" /></div>'
+                : '';
+
+              var comingSoonHtml = product.comingSoon
+                ? '<span class="coming-soon-tag">Lançamento em breve</span>'
+                : '';
+
+              var iconHtml = product.iconUrl
+                ? '<img src="' +
+                  product.iconUrl +
+                  '" alt="Ícone do app ' +
+                  escapeHtml(product.title) +
+                  '" class="release-app-icon" referrerpolicy="no-referrer" />'
+                : '';
+
+              var thumbsHtml =
+                product.screenshots && product.screenshots.length > 0
+                  ? '<div class="thumb-strip">' +
+                    product.screenshots
+                      .slice(0, 4)
+                      .map(function (shot) {
+                        return (
+                          '<button type="button" class="thumb-btn" data-open-product="' +
+                          product.id +
+                          '" aria-label="Abrir galeria do ' +
+                          escapeHtml(product.title) +
+                          ': ' +
+                          escapeHtml(shot.title) +
+                          '">' +
+                          '<div class="thumb-frame">' +
+                          '<img src="' +
+                          shot.src +
+                          '" alt="' +
+                          escapeHtml(shot.title) +
+                          '" referrerpolicy="no-referrer" data-fallback="' +
+                          escapeHtml(shot.title) +
+                          '" />' +
+                          '</div>' +
+                          '</button>'
+                        );
+                      })
+                      .join('') +
+                    '</div>'
+                  : '';
+
+              var legalButtonsHtml =
+                product.id === 'frameplay'
+                  ? '<div class="card-legal-row">' +
+                    '<a href="#frameplay-privacidade" class="btn-legal-pill">' +
+                    ICONS.shield +
+                    '<span>Política de Privacidade</span>' +
+                    '</a>' +
+                    '<a href="#frameplay-termos" class="btn-legal-pill">' +
+                    ICONS.fileText +
+                    '<span>Termos de Uso</span>' +
+                    '</a>' +
+                    '</div>'
+                  : '';
+
+              return (
+                '<article class="release-card">' +
+                '<div class="release-artwork" role="button" tabindex="0" data-open-product="' +
+                product.id +
+                '" aria-label="Abrir detalhes de ' +
+                escapeHtml(product.title) +
+                '">' +
+                '<img src="' +
+                product.artworkUrl +
+                '" alt="' +
+                escapeHtml(product.artworkAlt) +
+                '" class="release-artwork-img" referrerpolicy="no-referrer" data-fallback="' +
+                escapeHtml(product.title) +
+                '" />' +
+                '<div class="release-artwork-scrim' +
+                (product.logoOverlayUrl ? ' release-artwork-scrim--logo' : '') +
+                '"></div>' +
+                logoOverlayHtml +
+                comingSoonHtml +
+                '</div>' +
+                '<div class="release-body">' +
+                '<div>' +
+                '<div class="release-meta">' +
+                '<span class="release-meta-cat">' +
+                escapeHtml(product.categoryLabel) +
+                '</span>' +
+                '<span aria-hidden="true">·</span>' +
+                '<span>' +
+                escapeHtml(product.formatLabel) +
+                '</span>' +
+                '<span aria-hidden="true">·</span>' +
+                '<span class="tabular-nums">' +
+                escapeHtml(product.releaseYear) +
+                '</span>' +
+                '</div>' +
+                '<div class="release-title-row">' +
+                iconHtml +
+                '<h3 class="release-title">' +
+                escapeHtml(product.title) +
+                '</h3>' +
+                '</div>' +
+                '<p class="release-summary">' +
+                escapeHtml(product.summary) +
+                '</p>' +
+                thumbsHtml +
+                '<div class="release-platforms">' +
+                '<p>' +
+                escapeHtml(product.platforms.join(' · ')) +
+                '</p>' +
+                '</div>' +
+                '</div>' +
+                '<div>' +
+                '<div class="release-actions">' +
+                '<button type="button" class="btn-primary btn-card-details" data-open-product="' +
+                product.id +
+                '">' +
+                '<span>Ver Detalhes</span>' +
+                ICONS.arrowRight +
+                '</button>' +
+                '<button type="button" class="btn-disabled-store" disabled aria-disabled="true" title="Em breve disponível na Google Play Store">' +
+                ICONS.download +
+                '<span>Baixar na Playstore</span>' +
+                '</button>' +
+                '</div>' +
+                legalButtonsHtml +
+                '</div>' +
+                '</div>' +
+                '</article>'
+              );
+            })
+            .join('');
+
+          attachImageFallbacks(els.releasesGrid);
+        }
+
+        els.releaseFilters.addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-filter]');
+          if (!btn) return;
+          state.filter = btn.getAttribute('data-filter');
+          renderReleases();
+        });
+
+        /* ================= PRODUCT MODAL ================= */
+        function getProductById(id) {
+          return (
+            RELEASES.find(function (item) {
+              return item.id === id;
+            }) || null
+          );
+        }
+
+        function openProductModal(productId) {
+          var product = getProductById(productId);
+          if (!product) return;
+
+          setMobileMenu(false);
+          state.modalProductId = productId;
+          state.fpShotIdx = 0;
+          state.mpTab = 'screenshots';
+          state.mpShotIdx = 0;
+          state.flippedCards = {};
+
+          renderProductModal();
+          els.modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          els.modalCloseBtn.focus();
+        }
+
+        function closeProductModal() {
+          state.modalProductId = null;
+          els.modal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+
+        function renderFrameplayGalleryHtml(product) {
+          var shots = product.screenshots || [];
+          if (!shots.length) return '';
+          var activeShot = shots[state.fpShotIdx] || shots[0];
+
+          return (
+            '<div class="gallery-header">' +
+            '<div>' +
+            '<h4 class="modal-h4">Capturas Reais do App Android</h4>' +
+            '<p class="gallery-sub">Navegue pelas telas oficiais do FramePlay em funcionamento no Android.</p>' +
+            '</div>' +
+            '<div class="gallery-nav-controls">' +
+            '<span class="gallery-counter tabular-nums">' +
+            pad2(state.fpShotIdx + 1) +
+            ' / ' +
+            pad2(shots.length) +
+            '</span>' +
+            '<button type="button" class="icon-square-btn" data-fp-nav="prev" aria-label="Captura anterior">' +
+            ICONS.chevronLeft +
+            '</button>' +
+            '<button type="button" class="icon-square-btn" data-fp-nav="next" aria-label="Próxima captura">' +
+            ICONS.chevronRight +
+            '</button>' +
+            '</div>' +
+            '</div>' +
+            '<div class="gallery-grid">' +
+            '<div class="gallery-phone-col phone-stage">' +
+            '<div class="phone-frame">' +
+            '<img src="' +
+            activeShot.src +
+            '" alt="' +
+            escapeHtml(activeShot.title) +
+            '" referrerpolicy="no-referrer" data-fallback="' +
+            escapeHtml(activeShot.title) +
+            '" />' +
+            '</div>' +
+            '</div>' +
+            '<div class="gallery-info-col">' +
+            '<div>' +
+            '<p class="gallery-shot-kicker tabular-nums">Tela ' +
+            pad2(state.fpShotIdx + 1) +
+            ' · Android</p>' +
+            '<h5 class="gallery-shot-title">' +
+            escapeHtml(activeShot.title) +
+            '</h5>' +
+            '<p class="gallery-shot-caption">' +
+            escapeHtml(activeShot.caption) +
+            '</p>' +
+            '</div>' +
+            '<div class="gallery-thumbs-4">' +
+            shots
+              .map(function (shot, idx) {
+                var isSelected = idx === state.fpShotIdx;
+                return (
+                  '<button type="button" class="gallery-thumb-btn' +
+                  (isSelected ? ' is-active' : '') +
+                  '" data-fp-shot="' +
+                  idx +
+                  '" aria-pressed="' +
+                  (isSelected ? 'true' : 'false') +
+                  '" aria-label="Ver captura ' +
+                  escapeHtml(shot.title) +
+                  '">' +
+                  '<div class="gallery-thumb-inner">' +
+                  '<img src="' +
+                  shot.src +
+                  '" alt="' +
+                  escapeHtml(shot.title) +
+                  '" referrerpolicy="no-referrer" data-fallback="' +
+                  escapeHtml(shot.title) +
+                  '" />' +
+                  '</div>' +
+                  '</button>'
+                );
+              })
+              .join('') +
+            '</div>' +
+            '<div class="android-features-strip">' +
+            (product.androidFeatures || [])
+              .map(function (feat) {
+                return (
+                  '<div>' +
+                  '<p class="android-feature-title">' +
+                  escapeHtml(feat.label) +
+                  '</p>' +
+                  '<p class="android-feature-desc">' +
+                  escapeHtml(feat.detail) +
+                  '</p>' +
+                  '</div>'
+                );
+              })
+              .join('') +
+            '</div>' +
+            '</div>' +
+            '</div>'
+          );
+        }
+
+        function renderMasterProfileGalleryHtml(product) {
+          var shots = product.screenshots || [];
+          var cards = product.characterCards || [];
+          var activeShot = shots[state.mpShotIdx] || shots[0];
+          var anyFlipped = Object.keys(state.flippedCards).some(function (k) {
+            return Boolean(state.flippedCards[k]);
+          });
+
+          var tabContentHtml = '';
+
+          if (state.mpTab === 'screenshots' && activeShot) {
+            tabContentHtml =
+              '<div class="gallery-grid">' +
+              '<div class="gallery-phone-col phone-stage">' +
+              '<div class="phone-frame">' +
+              '<img src="' +
+              activeShot.src +
+              '" alt="' +
+              escapeHtml(activeShot.title) +
+              '" referrerpolicy="no-referrer" data-fallback="' +
+              escapeHtml(activeShot.title) +
+              '" />' +
+              '</div>' +
+              '</div>' +
+              '<div class="gallery-info-col">' +
+              '<div class="gallery-caption-row">' +
+              '<div>' +
+              '<p class="gallery-shot-kicker tabular-nums">Tela ' +
+              pad2(state.mpShotIdx + 1) +
+              ' / ' +
+              pad2(shots.length) +
+              ' · Android</p>' +
+              '<h5 class="gallery-shot-title">' +
+              escapeHtml(activeShot.title) +
+              '</h5>' +
+              '<p class="gallery-shot-caption">' +
+              escapeHtml(activeShot.caption) +
+              '</p>' +
+              '</div>' +
+              '<div class="gallery-nav-controls">' +
+              '<button type="button" class="icon-square-btn" data-mp-nav="prev" aria-label="Captura anterior">' +
+              ICONS.chevronLeft +
+              '</button>' +
+              '<button type="button" class="icon-square-btn" data-mp-nav="next" aria-label="Próxima captura">' +
+              ICONS.chevronRight +
+              '</button>' +
+              '</div>' +
+              '</div>' +
+              '<div class="gallery-thumbs-7">' +
+              shots
+                .map(function (shot, idx) {
+                  var isSelected = idx === state.mpShotIdx;
+                  return (
+                    '<button type="button" class="gallery-thumb-btn' +
+                    (isSelected ? ' is-active' : '') +
+                    '" data-mp-shot="' +
+                    idx +
+                    '" aria-pressed="' +
+                    (isSelected ? 'true' : 'false') +
+                    '" aria-label="Ver tela ' +
+                    escapeHtml(shot.title) +
+                    '">' +
+                    '<div class="gallery-thumb-inner gallery-thumb-inner--16">' +
+                    '<img src="' +
+                    shot.src +
+                    '" alt="' +
+                    escapeHtml(shot.title) +
+                    '" referrerpolicy="no-referrer" data-fallback="' +
+                    escapeHtml(shot.title) +
+                    '" />' +
+                    '</div>' +
+                    '</button>'
+                  );
+                })
+                .join('') +
+              '</div>' +
+              '</div>' +
+              '</div>';
+          } else {
+            tabContentHtml =
+              '<div class="chars-toolbar">' +
+              '<p class="chars-hint">Clique em qualquer herói para virar a carta e ver seu combo tático.</p>' +
+              '<button type="button" class="btn-flip-all" data-mp-flip-all="1">' +
+              ICONS.rotateCw +
+              '<span>' +
+              (anyFlipped ? 'Resetar Cartas' : 'Virar Todas') +
+              '</span>' +
+              '</button>' +
+              '</div>' +
+              '<div class="chars-grid">' +
+              cards
+                .map(function (card) {
+                  var isFlipped = Boolean(state.flippedCards[card.id]);
+                  return (
+                    '<button type="button" class="card-perspective" data-mp-flip="' +
+                    card.id +
+                    '" aria-pressed="' +
+                    (isFlipped ? 'true' : 'false') +
+                    '" aria-label="' +
+                    escapeHtml(card.name) +
+                    ' — ' +
+                    (isFlipped ? 'Mostrar retrato' : 'Virar carta para ver combo') +
+                    '">' +
+                    '<div class="card-3d-inner' +
+                    (isFlipped ? ' is-flipped' : '') +
+                    '">' +
+                    '<div class="card-face card-face-front">' +
+                    '<div class="card-portrait-wrap">' +
+                    '<img src="' +
+                    card.portraitUrl +
+                    '" alt="Carta oficial de ' +
+                    escapeHtml(card.name) +
+                    ' (' +
+                    escapeHtml(card.raceClass) +
+                    ')" referrerpolicy="no-referrer" data-fallback="' +
+                    escapeHtml(card.name) +
+                    '" />' +
+                    '<div class="card-portrait-scrim"></div>' +
+                    '</div>' +
+                    '<div class="card-front-info">' +
+                    '<div class="card-front-top">' +
+                    '<h5 class="card-name">' +
+                    escapeHtml(card.name) +
+                    '</h5>' +
+                    '<span class="card-class">' +
+                    escapeHtml(card.raceClass) +
+                    '</span>' +
+                    '</div>' +
+                    '<div class="card-stats-grid">' +
+                    '<div><p class="stat-label">FOR</p><p class="stat-val tabular-nums">' +
+                    card.forca +
+                    '</p></div>' +
+                    '<div><p class="stat-label">DEF</p><p class="stat-val tabular-nums">' +
+                    card.defesa +
+                    '</p></div>' +
+                    '<div><p class="stat-label">VEL</p><p class="stat-val stat-val--vel tabular-nums">' +
+                    card.velocidade +
+                    '</p></div>' +
+                    '<div><p class="stat-label">DES</p><p class="stat-val stat-val--des tabular-nums">' +
+                    card.destreza +
+                    '</p></div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="card-face card-face-back">' +
+                    '<div>' +
+                    '<p class="card-back-meta">' +
+                    escapeHtml(card.raceClass) +
+                    ' · HP ' +
+                    card.hp +
+                    '</p>' +
+                    '<h5 class="card-back-name">' +
+                    escapeHtml(card.name) +
+                    '</h5>' +
+                    '<p class="card-back-summary">' +
+                    escapeHtml(card.summary) +
+                    '</p>' +
+                    '<div class="card-back-combo">' +
+                    '<p class="card-back-combo-title">Combo: ' +
+                    escapeHtml(card.comboTitle) +
+                    '</p>' +
+                    '<p class="card-back-combo-desc">' +
+                    escapeHtml(card.tacticalEffect) +
+                    '</p>' +
+                    '</div>' +
+                    '</div>' +
+                    '<p class="card-back-hint">Clique para ver o retrato</p>' +
+                    '</div>' +
+                    '</div>' +
+                    '</button>'
+                  );
+                })
+                .join('') +
+              '</div>';
+          }
+
+          return (
+            '<div class="gallery-header">' +
+            '<div>' +
+            '<h4 class="modal-h4">Galeria Oficial — Master Profile</h4>' +
+            '<p class="gallery-sub">Explore as capturas reais do jogo no Android e os personagens ilustrados em pixel art.</p>' +
+            '</div>' +
+            '<div class="modal-tabs" role="tablist" aria-label="Visualização de Master Profile">' +
+            '<button type="button" role="tab" class="modal-tab-btn' +
+            (state.mpTab === 'screenshots' ? ' is-active' : '') +
+            '" aria-selected="' +
+            (state.mpTab === 'screenshots' ? 'true' : 'false') +
+            '" data-mp-tab="screenshots">Capturas (' +
+            shots.length +
+            ')</button>' +
+            '<button type="button" role="tab" class="modal-tab-btn' +
+            (state.mpTab === 'characters' ? ' is-active' : '') +
+            '" aria-selected="' +
+            (state.mpTab === 'characters' ? 'true' : 'false') +
+            '" data-mp-tab="characters">Personagens (' +
+            cards.length +
+            ')</button>' +
+            '</div>' +
+            '</div>' +
+            tabContentHtml
+          );
+        }
+
+        function renderProductModal() {
+          var product = getProductById(state.modalProductId);
+          if (!product) return;
+
+          var heroHeadingHtml = product.logoOverlayUrl
+            ? '<img src="' +
+              product.logoOverlayUrl +
+              '" alt="' +
+              escapeHtml(product.title) +
+              '" class="modal-hero-logo" referrerpolicy="no-referrer" />' +
+              '<h3 id="product-modal-title" class="sr-only">' +
+              escapeHtml(product.title) +
+              '</h3>'
+            : '<div class="modal-title-row">' +
+              (product.iconUrl
+                ? '<img src="' +
+                  product.iconUrl +
+                  '" alt="Ícone do app ' +
+                  escapeHtml(product.title) +
+                  '" class="modal-app-icon" referrerpolicy="no-referrer" />'
+                : '') +
+              '<h3 id="product-modal-title" class="modal-title">' +
+              escapeHtml(product.title) +
+              '</h3>' +
+              '</div>';
+
+          var galleryHtml =
+            product.id === 'frameplay'
+              ? renderFrameplayGalleryHtml(product)
+              : renderMasterProfileGalleryHtml(product);
+
+          var legalFooterHtml =
+            product.id === 'frameplay'
+              ? '<div class="modal-legal-footer">' +
+                '<span>Documentação legal do aplicativo FramePlay</span>' +
+                '<div class="modal-legal-links">' +
+                '<a href="#frameplay-privacidade" data-close-modal="1">Política de Privacidade</a>' +
+                '<a href="#frameplay-termos" data-close-modal="1">Termos de Uso</a>' +
+                '</div>' +
+                '</div>'
+              : '';
+
+          els.modalContent.innerHTML =
+            '<div class="modal-hero">' +
+            '<img src="' +
+            product.artworkUrl +
+            '" alt="' +
+            escapeHtml(product.artworkAlt) +
+            '" referrerpolicy="no-referrer" data-fallback="' +
+            escapeHtml(product.title) +
+            '" />' +
+            '<div class="modal-hero-scrim"></div>' +
+            '<div class="modal-hero-overlay">' +
+            '<div class="release-meta">' +
+            '<span class="release-meta-cat">' +
+            escapeHtml(product.categoryLabel) +
+            '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' +
+            escapeHtml(product.formatLabel) +
+            '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' +
+            escapeHtml(product.statusLabel) +
+            '</span>' +
+            '</div>' +
+            heroHeadingHtml +
+            '</div>' +
+            '</div>' +
+            '<div class="modal-body">' +
+            '<div class="modal-action-bar">' +
+            '<p class="modal-tagline">' +
+            escapeHtml(product.tagline) +
+            '</p>' +
+            '<button type="button" class="btn-disabled-store" disabled aria-disabled="true">' +
+            ICONS.download +
+            '<span>Baixar na Playstore</span>' +
+            '</button>' +
+            '</div>' +
+            '<div class="modal-overview-grid">' +
+            '<div class="modal-overview-left">' +
+            '<h4 class="modal-h4">Visão Geral</h4>' +
+            '<p class="modal-desc">' +
+            escapeHtml(product.fullDescription) +
+            '</p>' +
+            '<ul class="highlights-list">' +
+            product.highlights
+              .map(function (text, idx) {
+                return (
+                  '<li>' +
+                  '<span class="highlight-num tabular-nums">' +
+                  pad2(idx + 1) +
+                  '.</span>' +
+                  '<span>' +
+                  escapeHtml(text) +
+                  '</span>' +
+                  '</li>'
+                );
+              })
+              .join('') +
+            '</ul>' +
+            '</div>' +
+            '<div class="modal-overview-right">' +
+            '<h4 class="modal-h4">Ficha Técnica</h4>' +
+            '<dl class="specs-list">' +
+            product.specs
+              .map(function (spec) {
+                return (
+                  '<div class="spec-row">' +
+                  '<dt>' +
+                  escapeHtml(spec.label) +
+                  '</dt>' +
+                  '<dd class="tabular-nums">' +
+                  escapeHtml(spec.value) +
+                  '</dd>' +
+                  '</div>'
+                );
+              })
+              .join('') +
+            '</dl>' +
+            '</div>' +
+            '</div>' +
+            '<div class="modal-gallery-wrap" id="modal-gallery-region">' +
+            galleryHtml +
+            '</div>' +
+            legalFooterHtml +
+            '</div>';
+
+          attachImageFallbacks(els.modalContent);
+        }
+
+        function refreshModalGalleryOnly() {
+          var product = getProductById(state.modalProductId);
+          var region = document.getElementById('modal-gallery-region');
+          if (!product || !region) return;
+          region.innerHTML =
+            product.id === 'frameplay'
+              ? renderFrameplayGalleryHtml(product)
+              : renderMasterProfileGalleryHtml(product);
+          attachImageFallbacks(region);
+        }
+
+        els.modalCloseBtn.addEventListener('click', closeProductModal);
+        els.modal.addEventListener('click', function (event) {
+          if (event.target === els.modal) {
+            closeProductModal();
+          }
+        });
+
+        els.modalContent.addEventListener('click', function (event) {
+          var fpNav = event.target.closest('[data-fp-nav]');
+          if (fpNav) {
+            var fp = getProductById('frameplay');
+            var total = fp.screenshots.length;
+            state.fpShotIdx =
+              fpNav.getAttribute('data-fp-nav') === 'prev'
+                ? (state.fpShotIdx - 1 + total) % total
+                : (state.fpShotIdx + 1) % total;
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var fpShot = event.target.closest('[data-fp-shot]');
+          if (fpShot) {
+            state.fpShotIdx = Number(fpShot.getAttribute('data-fp-shot')) || 0;
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var mpTab = event.target.closest('[data-mp-tab]');
+          if (mpTab) {
+            state.mpTab = mpTab.getAttribute('data-mp-tab');
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var mpNav = event.target.closest('[data-mp-nav]');
+          if (mpNav) {
+            var mp = getProductById('master-profile');
+            var mpTotal = mp.screenshots.length;
+            state.mpShotIdx =
+              mpNav.getAttribute('data-mp-nav') === 'prev'
+                ? (state.mpShotIdx - 1 + mpTotal) % mpTotal
+                : (state.mpShotIdx + 1) % mpTotal;
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var mpShot = event.target.closest('[data-mp-shot]');
+          if (mpShot) {
+            state.mpShotIdx = Number(mpShot.getAttribute('data-mp-shot')) || 0;
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var flipBtn = event.target.closest('[data-mp-flip]');
+          if (flipBtn) {
+            var cardId = flipBtn.getAttribute('data-mp-flip');
+            state.flippedCards[cardId] = !state.flippedCards[cardId];
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var flipAllBtn = event.target.closest('[data-mp-flip-all]');
+          if (flipAllBtn) {
+            var mpProd = getProductById('master-profile');
+            var hasFlipped = Object.keys(state.flippedCards).some(function (k) {
+              return Boolean(state.flippedCards[k]);
+            });
+            state.flippedCards = {};
+            if (!hasFlipped && mpProd && mpProd.characterCards) {
+              mpProd.characterCards.forEach(function (card) {
+                state.flippedCards[card.id] = true;
+              });
+            }
+            refreshModalGalleryOnly();
+            return;
+          }
+
+          var closeLink = event.target.closest('[data-close-modal]');
+          if (closeLink) {
+            closeProductModal();
+          }
+        });
+
+        /* ================= LEGAL VIEWS & HASH ROUTING ================= */
+        function renderLegalPage(docKey) {
+          var doc = LEGAL_PAGES[docKey];
+          if (!doc) return;
+
+          closeProductModal();
+          setMobileMenu(false);
+
+          els.homeView.classList.add('hidden');
+          els.legalView.classList.remove('hidden');
+          document.title = doc.pageTitle;
+
+          var iconHtml = doc.appIcon
+            ? '<img src="' +
+              doc.appIcon +
+              '" alt="' +
+              escapeHtml(doc.appIconAlt || doc.title) +
+              '" class="legal-app-icon" referrerpolicy="no-referrer" />'
+            : '';
+
+          var sectionsHtml = doc.sections
+            .map(function (sec) {
+              var paras = (sec.paragraphs || [])
+                .map(function (p) {
+                  return '<p>' + p + '</p>';
+                })
+                .join('');
+              var bullets =
+                sec.bullets && sec.bullets.length
+                  ? '<ul>' +
+                    sec.bullets
+                      .map(function (b) {
+                        return '<li>' + b + '</li>';
+                      })
+                      .join('') +
+                    '</ul>'
+                  : '';
+              return (
+                '<section class="legal-section">' +
+                '<h2>' +
+                escapeHtml(sec.heading) +
+                '</h2>' +
+                paras +
+                bullets +
+                '</section>'
+              );
+            })
+            .join('');
+
+          var crossLinksHtml = (doc.crossLinks || [])
+            .map(function (link) {
+              return '<a href="' + link.href + '">' + escapeHtml(link.label) + '</a>';
+            })
+            .join('');
+
+          els.legalView.innerHTML =
+            '<div class="legal-topbar">' +
+            '<a href="#inicio" class="btn-primary legal-back-btn" data-nav-home="inicio">' +
+            ICONS.arrowLeft +
+            '<span>Voltar para o site</span>' +
+            '</a>' +
+            '</div>' +
+            '<article class="legal-card">' +
+            '<div class="legal-doc-header">' +
+            iconHtml +
+            '<div>' +
+            '<p class="legal-kicker">' +
+            escapeHtml(doc.kicker) +
+            '</p>' +
+            '<h1 class="legal-h1">' +
+            escapeHtml(doc.title) +
+            '</h1>' +
+            '</div>' +
+            '</div>' +
+            '<p class="legal-intro">' +
+            doc.intro +
+            '</p>' +
+            sectionsHtml +
+            '<div class="legal-crossbar">' +
+            '<span><strong>' +
+            escapeHtml(COMPANY.name) +
+            '</strong> · <span class="font-mono tabular-nums">CNPJ: ' +
+            escapeHtml(COMPANY.cnpj) +
+            '</span></span>' +
+            '<div class="legal-crosslinks">' +
+            '<a href="#inicio" data-nav-home="inicio">Início</a>' +
+            crossLinksHtml +
+            '</div>' +
+            '</div>' +
+            '</article>';
+
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        function showHomeView(sectionId) {
+          var wasLegal = !els.legalView.classList.contains('hidden');
+          els.legalView.classList.add('hidden');
+          els.homeView.classList.remove('hidden');
+          document.title = COMPANY.name + ' — Apps e Games para Android';
+
+          if (sectionId) {
+            var target = document.getElementById(sectionId);
+            if (target) {
+              setTimeout(
+                function () {
+                  target.scrollIntoView({ behavior: wasLegal ? 'auto' : 'smooth' });
+                },
+                wasLegal ? 10 : 0
+              );
+            }
+          }
+        }
+
+        function handleRouteChange() {
+          var hash = window.location.hash.replace(/^#/, '');
+          if (LEGAL_PAGES[hash]) {
+            renderLegalPage(hash);
+            return;
+          }
+          showHomeView(hash || null);
+        }
+
+        window.addEventListener('hashchange', handleRouteChange);
+
+        /* ================= GLOBAL CLICK & KEYBOARD DELEGATION ================= */
+        document.addEventListener('click', function (event) {
+          var productTrigger = event.target.closest('[data-open-product]');
+          if (productTrigger) {
+            event.preventDefault();
+            openProductModal(productTrigger.getAttribute('data-open-product'));
+            return;
+          }
+
+          var homeLink = event.target.closest('[data-nav-home]');
+          if (homeLink) {
+            setMobileMenu(false);
+            var targetId = homeLink.getAttribute('data-nav-home');
+            var inLegal = !els.legalView.classList.contains('hidden');
+            if (inLegal) {
+              event.preventDefault();
+              history.pushState(null, '', '#' + targetId);
+              showHomeView(targetId);
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            if (state.modalProductId) {
+              closeProductModal();
+            } else if (state.mobileMenuOpen) {
+              setMobileMenu(false);
+            }
+            return;
+          }
+
+          if (event.key === 'Enter' || event.key === ' ') {
+            var focusedCard = document.activeElement;
+            if (
+              focusedCard &&
+              focusedCard.getAttribute('role') === 'button' &&
+              focusedCard.hasAttribute('data-open-product')
+            ) {
+              event.preventDefault();
+              openProductModal(focusedCard.getAttribute('data-open-product'));
+            }
+          }
+        });
+
+        /* ================= BOOT ================= */
+        initHeroBackdrops();
+        renderHero();
+        renderReleases();
+        attachImageFallbacks(document);
+        handleRouteChange();
+      })();
+    </script>
+  </body>
+</html>

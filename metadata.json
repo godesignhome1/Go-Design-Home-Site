@@ -1,0 +1,6 @@
+{
+  "name": "Vértice Studio — Lançamentos de Games e Softwares",
+  "description": "Vitrine oficial de lançamentos de games e softwares do estúdio, destacando o widget Frameplay e o game card Mater Profile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

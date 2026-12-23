@@ -1,0 +1,11 @@
+{
+  "name": "go-design-home-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"import('http').then(async ({default:http})=>{const fs=await import('fs');const path=await import('path');const m={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.ico':'image/x-icon','.json':'application/json'};http.createServer((req,res)=>{const u=decodeURIComponent((req.url||'/').split('?')[0]);const rel=u==='/'?'index.html':u.replace(/^\\//,'');const fp=path.resolve(process.cwd(),rel);if(!fp.startsWith(process.cwd())||!fs.existsSync(fp)||fs.statSync(fp).isDirectory()){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'Content-Type':m[path.extname(fp).toLowerCase()]||'application/octet-stream'});fs.createReadStream(fp).pipe(res);}).listen(3000,'0.0.0.0',()=>console.log('Static server running at http://0.0.0.0:3000'));})\"",
+    "build": "node -e \"import('fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.cpSync('assets','dist/assets',{recursive:true});console.log('Built static dist/index.html and dist/assets');})\"",
+    "lint": "node -e \"import('fs').then(async fs=>{const vm=await import('vm');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('Missing inline script');new vm.Script(m[1],{filename:'index.html'});const refs=[...html.matchAll(/\\.\\/assets\\/[^'\\\"\\s)]+/g)].map(x=>x[0]);const missing=[...new Set(refs)].filter(p=>!fs.existsSync(p.slice(2)));if(missing.length)throw new Error('Missing assets: '+missing.join(', '));console.log('Validated index.html JS syntax and '+new Set(refs).size+' asset references.');})\""
+  }
+}
